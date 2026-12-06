@@ -781,7 +781,7 @@ const ripples=[],spark=[];
 for(let i=0;i<80;i++)spark.push({d:3+57*Math.random()**.7,x:Math.random(),age:Math.random()*2,life:rnd(1,2.5)});
 
 function msg(s,ms){const m=$('msg');m.textContent=s;m.classList.add('on');msgT=t+(ms||1.6)}
-function stateText(s){$('state').textContent=s}
+let stT=0;function stateText(s){const e=$('state');e.textContent=s;clearTimeout(stT);if(/^Tieni premuto LANCIA/.test(s)){e.style.visibility='hidden';stT=setTimeout(()=>{if(e.textContent===s&&st==='idle')e.style.visibility=''},30000)}else e.style.visibility=''}
 function hud(){
  const lv=1+Math.floor(save.xp/100);$('lvn').textContent=lv;
  $('lv').style.setProperty('--p',(save.xp%100)+'%');
@@ -1603,7 +1603,7 @@ $('s-single').addEventListener('click',()=>{$('start').classList.remove('on');re
 $('s-multi').addEventListener('click',()=>{$('start').classList.remove('on');mpOpen()});
 $('s-load').addEventListener('click',()=>{$('start').classList.remove('on');renderMenu();$('menu').classList.add('on');$('m-save').click()});
 $('m-mode').addEventListener('click',()=>{$('menu').classList.remove('on');startStat();$('start').classList.add('on')});
-startStat();
+startStat();if($('state').textContent==='Tieni premuto LANCIA')stateText('Tieni premuto LANCIA');
 
 /* tasto Installa app */
 (function(){const b=$('s-inst'),m=$('s-instm');
