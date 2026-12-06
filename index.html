@@ -55,6 +55,19 @@ body:has(#menu.on) .ui,body:has(#menu.on) #main{opacity:0;pointer-events:none!im
 #power i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ccf6e,#ffd23f,#ff4b3a)}
 .ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.4);pointer-events:auto}
 .ov.on{display:grid}
+#start{z-index:40;background:radial-gradient(ellipse at center,rgba(8,20,32,.94),rgba(4,10,18,.98))}
+body:has(#start.on) #menu .mm,body:has(#start.on) #menu .mtop{visibility:hidden}
+#start .sg{grid-template-columns:1fr 1fr}#start #s-single{grid-column:1/-1}#sstat{margin:6px 0 12px;font-size:16px;opacity:.85}
+#mp{z-index:35;background:rgba(4,10,18,.75)}#mp .panel{width:min(720px,96vw);max-height:94vh;display:flex;flex-direction:column;padding:12px 16px}
+#mpb{overflow-y:auto;flex:1;padding-top:6px}#mpnet{font-size:14px;opacity:.8;margin-left:auto;margin-right:10px}
+.mpl{font-size:14px;opacity:.8;margin:6px 0 3px}.mprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mpin{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;color:#fff;font:inherit;font-size:19px;padding:8px 12px;min-height:46px}
+.chip{min-height:36px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;padding:0 14px}
+.chip.on{background:#fff;color:#0b1520}.chip:disabled{opacity:.35}
+.mpcode{font-size:40px;font-weight:800;letter-spacing:6px;color:var(--gold)}
+.mppl{display:grid;gap:6px;margin-top:6px}.mppl div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:17px}
+.mppl div.me{outline:2px solid var(--gold)}.mppl i{font-style:normal;opacity:.75;font-size:14px}
+
 #tut{z-index:50;background:rgba(0,0,0,.6)}#tut .panel{width:min(620px,94vw);max-height:92vh;overflow-y:auto;padding:14px 18px;background:rgba(10,22,34,.97)}
 .thead{display:flex;align-items:center;gap:10px}.thead h3{margin:0;font-size:22px;flex:1}#tico{font-size:30px}#tnum{font-size:14px;opacity:.7}
 #ttx{font-size:16px;line-height:1.4;margin:8px 0 12px}#ttx ul{margin:4px 0;padding-left:20px}#ttx li{margin:2px 0}#ttx b{color:var(--gold)}
@@ -169,7 +182,7 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
   <button id="pull" class="panel">⟲ Avvicina</button>
   <button id="main">LANCIA</button>
 </div>
-<div id="menu" class="ov on"><div class="mtop"><button class="btn" id="m-snd">Suoni: sì</button><button class="btn" id="m-tut">Tutorial</button><button class="btn" id="m-save">Salvataggio</button></div><div class="mm">
+<div id="menu" class="ov on"><div class="mtop"><button class="btn" id="m-snd">Suoni: sì</button><button class="btn" id="m-mode">Modalità</button><button class="btn" id="m-tut">Tutorial</button><button class="btn" id="m-save">Salvataggio</button></div><div class="mm">
   <h1>Pesca in Laguna</h1>
   <div id="mstat"></div>
   <div class="mgrid">
@@ -273,6 +286,19 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
   <div id="trl" class="kv"></div>
   <div id="trp" style="color:var(--gold);font-weight:600;margin-top:8px;font-size:17px"></div>
   <div class="row" style="margin-top:10px"><button class="btn pri" id="trc">Chiudi</button></div>
+</div></div>
+<div id="start" class="ov on"><div class="mm">
+  <h1>Pesca in Laguna</h1>
+  <div id="sstat"></div>
+  <div class="mgrid sg">
+    <button class="mbtn pri" id="s-single">Giocatore singolo<small id="s-singles">Continua la tua carriera</small></button>
+    <button class="mbtn" id="s-multi">Più giocatori<small>Gare online con gli amici</small></button>
+    <button class="mbtn" id="s-load">Carica partita<small>Riprendi con un codice di salvataggio</small></button>
+  </div>
+</div></div>
+<div id="mp" class="ov"><div class="panel">
+  <div class="shead"><b id="mpt">Più giocatori</b><span id="mpnet"></span><button class="btn" id="mpx">Indietro</button></div>
+  <div id="mpb"></div>
 </div></div>
 <div id="tut" class="ov"><div class="panel">
   <div class="thead"><span id="tico"></span><h3 id="tti"></h3><span id="tnum"></span></div>
@@ -964,7 +990,7 @@ function showCard(){
  $('rel').onclick=()=>closeCard(0,5);
 }
 function closeCard(coins,bonus,aqw){
- tourCatch(fish);chCatch(fish);save.caught[fish.k]=(save.caught[fish.k]||0)+1;
+ mpCatch(fish);tourCatch(fish);chCatch(fish);save.caught[fish.k]=(save.caught[fish.k]||0)+1;
  if(aqw){save.aq[aqw].push({k:fish.k,kg:+fish.kg.toFixed(2),cm:fish.cm});msg('Messo in acquario',1.4)}
  if(coins)SFX.coin();
  if((fish.k==='branzino'&&fish.cm<20)||(fish.k==='orata'&&fish.cm<22))save.school={k:fish.k,t:save.clock+20*60000};
@@ -979,7 +1005,7 @@ function closeCard(coins,bonus,aqw){
 /* logica */
 let clT=0,svT=0;
 function update(dt){
- if(!$('menu').classList.contains('on'))save.clock+=dt*6000;clT-=dt;svT-=dt;if(clT<=0){clT=.5;$('cline').textContent=condLine();tourTick()}if(svT<=0){svT=5;store()}
+ if(!$('menu').classList.contains('on'))save.clock+=dt*6000;clT-=dt;svT-=dt;if(clT<=0){clT=.5;$('cline').textContent=condLine();tourTick();mpTick()}if(svT<=0){svT=5;store()}
  if(st==='landing'&&t-landT>.95){st='catch';showCard()}
  SFX.tick(dt,{water:Lc().water,wx:wxNow,t,fight:st==='fight',reel,drag:st==='fight'&&!reel&&lastPull>.3,speed:G('reel').sp,night:tod(now())==='n',menu:$('menu').classList.contains('on')});
  if(msgT&&t>msgT){$('msg').classList.remove('on');msgT=0}
@@ -1165,6 +1191,7 @@ function tourCatch(f){const t=inTour();if(!t||f.cm<f.sp.min||f.sp.prot)return;if
  save.tour.v=t.m==='max'?Math.max(save.tour.v,f.kg):save.tour.v+f.kg;store()}
 function tourTick(){
  const d=now(),p=$('tpill');p.classList.remove('on');
+ if(MP.phase==='run'||MP.phase==='end')return;
  if(!save.tour||save.tour.done)return;
  const [y,m,dd]=save.tour.k.split('-').map(Number),td=new Date(y,m-1,dd),t=tourOf(td);if(!t){save.tour.done=true;return}
  const over=d>new Date(y,m-1,dd,Math.floor(t.h1),0);
@@ -1209,11 +1236,12 @@ $('tskip').addEventListener('click',endTut);
 $('m-tut').addEventListener('click',()=>showTut(0));
 if(!save.tut)showTut(0);
 
+
 /* menu */
 function renderMenu(){const d=now(),t=tourOf(d);$('m-gos').textContent=Lc().n;
  $('mstat').innerHTML='Livello '+(1+Math.floor(save.xp/100))+' · '+save.coins+' € · '+GIORNI[d.getDay()]+' '+d.getDate()+' '+MESI[d.getMonth()]+', '+fmtH(hrs(d))+(t&&hrs(d)<t.h1?'<br><small>Oggi: '+t.n+' · '+LOCS[t.loc].n+' alle '+fmtH(t.h0)+'</small>':'')}
 renderMenu();
-$('menub').addEventListener('click',()=>{if(st!=='idle')return;renderMenu();$('menu').classList.add('on')});
+$('menub').addEventListener('click',()=>{if(MP.phase==='run'){mpShow();return}if(st!=='idle')return;renderMenu();$('menu').classList.add('on')});
 $('m-go').addEventListener('click',()=>{if(isFrozen(save.loc)){$('m-loc').click();return}$('menu').classList.remove('on');$('cline').textContent=condLine();hud()});
 $('m-loc').addEventListener('click',()=>{$('loclist').innerHTML=Object.keys(LOCS).sort((a,b)=>LOCS[a].lv-LOCS[b].lv).map(k=>{const lk=LOCS[k].lv>LVL(),fz=!lk&&isFrozen(k);return'<button class="mbtn'+(k===save.loc?' pri':'')+'" data-l="'+k+'"'+(lk||fz?' disabled':'')+'>'+LOCS[k].n+'<small>'+(lk?'Si sblocca al livello '+LOCS[k].lv:fz?'Ghiacciato: si riapre a marzo':LOCS[k].sub)+'</small></button>'}).join('');$('locp').classList.add('on')});
 $('loclist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;if(k!==save.loc){save.loc=k;save.post=1;target=null;applyMont();store()}$('locp').classList.remove('on');$('menu').classList.remove('on');$('cline').textContent=condLine();hud()});
@@ -1426,6 +1454,154 @@ function loop(now){
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+/* ===== più giocatori (online con MQTT su broker pubblico) ===== */
+const MPB=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],MPA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MPMAX=4;
+const MPMODE={peso:'Pesce più pesante',lung:'Pesce più lungo',num:'Più pesci'};
+const MP={phase:'home',c:null,code:'',host:false,cfg:null,pl:{},off:0,fin:false,score:{n:0,kg:0,cm:0,tot:0,fk:''},sel:{loc:null,dur:10,mode:'peso'},err:'',hostSeen:0};
+if(!save.mpid){save.mpid=Math.random().toString(36).slice(2,10);store()}
+if(save.mpbak){Object.assign(save,{loc:save.mpbak.loc,post:save.mpbak.post,clock:save.mpbak.clock});delete save.mpbak;store()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mpBase=()=>'pescaveneto/v1/'+MP.code+'/';
+function mpLib(){return new Promise(res=>{if(window.mqtt)return res(true);const srcs=['https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js','https://unpkg.com/mqtt@5/dist/mqtt.min.js'];
+ const tryi=i=>{if(i>=srcs.length)return res(false);const s=document.createElement('script');s.src=srcs[i];s.onload=()=>res(!!window.mqtt);s.onerror=()=>tryi(i+1);document.head.appendChild(s)};tryi(0)})}
+function mpNewCode(b){let s=MPA[(b?16:0)+Math.floor(Math.random()*16)];for(let i=0;i<4;i++)s+=MPA[Math.floor(Math.random()*MPA.length)];return s}
+function mpConnect(code){return new Promise(res=>{
+ const bi=MPA.indexOf(code[0])<16?0:1;let done=false;
+ const c=window.mqtt.connect(MPB[bi],{clientId:'pv_'+save.mpid+'_'+Math.random().toString(36).slice(2,6),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,
+  will:{topic:'pescaveneto/v1/'+code+'/p/'+save.mpid,payload:'',retain:true,qos:0}});
+ const to=setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(e){}res(null)}},9000);
+ c.on('connect',()=>{$('mpnet').textContent='● online';if(done)return;done=true;clearTimeout(to);res(c)});
+ c.on('offline',()=>{$('mpnet').textContent='○ riconnessione…'});
+ c.on('error',()=>{});
+})}
+function mpPub(sub,obj,retain=true){if(MP.c)MP.c.publish(mpBase()+sub,obj==null?'':JSON.stringify(obj),{retain,qos:0})}
+function mpMe(){mpPub('p/'+save.mpid,{id:save.mpid,nick:save.nick||'Pescatore',round:MP.cfg?MP.cfg.round:0,fin:MP.fin,...MP.score,t:Date.now()})}
+function mpCfg(){if(MP.host&&MP.cfg){MP.cfg.sentAt=Date.now();mpPub('cfg',MP.cfg)}}
+function mpListen(){MP.c.subscribe(mpBase()+'#');
+ MP.c.on('message',(topic,m)=>{const sub=topic.slice(mpBase().length),txt=m.toString();let d=null;if(txt)try{d=JSON.parse(txt)}catch(e){return}
+  if(sub==='cfg'){if(!d||typeof d!=='object'||!MPMODE[d.mode]||!LOCS[d.loc])return;
+   if(MP.host&&d.host!==save.mpid)return;
+   const old=MP.cfg;if(!MP.host){MP.off=Date.now()-(+d.sentAt||Date.now());MP.cfg=d;if(!old||old.round!==d.round)mpMe()}
+   if(d.state==='run'&&MP.phase==='lobby')mpStart();
+   else if(d.state==='lobby'&&(MP.phase==='end'||MP.phase==='run')&&(!old||d.round!==old.round)){if(MP.phase==='run')mpRestore();MP.phase='lobby';MP.fin=false;mpReset();mpMe();mpShow()}
+   else if(d.state==='closed'&&!MP.host){MP.err='L\'organizzatore ha chiuso la gara';mpLeave(true)}
+   if(MP.phase==='lobby'||MP.phase==='end')mpRender();return}
+  if(sub.startsWith('p/')){const id=sub.slice(2);if(!d){delete MP.pl[id]}else if(typeof d==='object'&&d.id===id){
+   MP.pl[id]={id,nick:String(d.nick||'Pescatore').slice(0,16),n:+d.n||0,kg:+d.kg||0,cm:+d.cm||0,tot:+d.tot||0,fk:FISH[d.fk]?d.fk:'',round:+d.round||0,fin:!!d.fin}}
+   if(MP.cfg&&id===MP.cfg.host)MP.hostSeen=d?1:0;
+   if(MP.phase!=='run'||$('mp').classList.contains('on'))mpRender();}
+ })}
+function mpReset(){MP.score={n:0,kg:0,cm:0,tot:0,fk:''}}
+function mpVal(p,mode){return mode==='peso'?p.kg:mode==='lung'?p.cm:p.n+p.tot/1000}
+function mpFmt(p,mode){return mode==='peso'?(p.kg?p.kg.toFixed(2).replace('.',',')+' kg':'—'):mode==='lung'?(p.cm?p.cm+' cm':'—'):p.n+(p.n===1?' pesce':' pesci')}
+function mpRank(){const r=MP.cfg?MP.cfg.round:0,mode=MP.cfg?MP.cfg.mode:'peso';const me={id:save.mpid,nick:save.nick||'Pescatore',...MP.score,fin:MP.fin};
+ const all=Object.values(MP.pl).filter(p=>p.id!==save.mpid&&p.round===r).concat([me]);return all.sort((a,b)=>mpVal(b,mode)-mpVal(a,mode))}
+function mpTimes(){const c=MP.cfg;const s=c.startAt+MP.off;return{s,e:s+c.dur*60000}}
+async function mpOpen(){MP.err='';if(MP.phase==='run'){mpShow();return}if(!MP.c)MP.phase='home';mpShow()}
+function mpShow(){$('mp').classList.add('on');mpRender()}
+function mpRender(){const b=$('mpb'),P=MP.phase;let h='';$('mpx').textContent=P==='home'||P==='setup'?'Indietro':P==='run'?'Torna a pescare':'Esci';
+ $('mpt').textContent=P==='run'?'Gara in corso':P==='end'?'Risultati':'Più giocatori';
+ if(P==='home'){$('mpnet').textContent='';
+  h='<div class="mpl">Il tuo nome</div><div class="mprow"><input id="mpnick" class="mpin" maxlength="16" placeholder="Il tuo nome"></div>'+
+  '<div class="mpl">Organizza tu una gara e manda il codice agli amici</div><div class="mprow"><button class="btn pri" id="mpnew">Crea una gara</button></div>'+
+  '<div class="mpl">Oppure entra nella gara di un amico</div><div class="mprow"><input id="mpcode" class="mpin" maxlength="5" placeholder="CODICE" style="width:150px;text-transform:uppercase;letter-spacing:3px"><button class="btn pri" id="mpjoin">Entra</button></div>'+
+  '<div class="mpl" id="mperr" style="color:var(--gold);opacity:1"></div><div class="mpl">Serve internet. Ognuno pesca col proprio telefono e la propria attrezzatura; il luogo, l\'ora e il meteo sono uguali per tutti.</div>';
+  b.innerHTML=h;$('mpnick').value=save.nick||'';if(MP.invite)$('mpcode').value=MP.invite;$('mperr').textContent=MP.err;return}
+ if(P==='setup'){const L=LVL();
+  h='<div class="mpl">Luogo</div><div class="mprow">'+Object.keys(LOCS).sort((a,b)=>LOCS[a].lv-LOCS[b].lv).map(k=>'<button class="chip'+(MP.sel.loc===k?' on':'')+'" data-loc="'+k+'"'+(LOCS[k].lv>L||isFrozen(k)?' disabled':'')+'>'+esc(LOCS[k].n)+(LOCS[k].lv>L?' 🔒':isFrozen(k)?' ❄':'')+'</button>').join('')+'</div>'+
+  '<div class="mpl">Durata</div><div class="mprow">'+[5,10,15].map(m=>'<button class="chip'+(MP.sel.dur===m?' on':'')+'" data-dur="'+m+'">'+m+' minuti</button>').join('')+'</div>'+
+  '<div class="mpl">Sfida</div><div class="mprow">'+Object.keys(MPMODE).map(k=>'<button class="chip'+(MP.sel.mode===k?' on':'')+'" data-mode="'+k+'">'+MPMODE[k]+'</button>').join('')+'</div>'+
+  '<div class="mprow" style="margin-top:10px"><button class="btn pri" id="mpmk">'+(MP.c?'Aggiorna la gara':'Crea la gara')+'</button></div><div class="mpl" id="mperr" style="color:var(--gold);opacity:1"></div>';
+  b.innerHTML=h;$('mperr').textContent=MP.err;return}
+ const c=MP.cfg;if(!c){b.innerHTML='<div class="mpl">Collegamento alla gara…</div>';return}
+ const info='<b>'+esc(LOCS[c.loc].n)+'</b> · '+c.dur+' minuti · '+MPMODE[c.mode];
+ const list=(arr,fin)=>'<div class="mppl">'+arr.map((p,i)=>'<div class="'+(p.id===save.mpid?'me':'')+'"><span>'+(fin?(i+1)+'° ':'')+esc(p.nick)+(p.id===c.host?' <i>organizza</i>':'')+(p.id===save.mpid?' <i>tu</i>':'')+'</span><span>'+(P==='lobby'?'pronto':mpFmt(p,c.mode)+(p.fk&&c.mode!=='num'?' <i>'+esc(FISH[p.fk].n)+'</i>':'')+(P==='end'&&!p.fin?' <i>ancora in pesca…</i>':''))+'</span></div>').join('')+'</div>';
+ if(P==='lobby'){const others=Object.values(MP.pl).filter(p=>p.id!==save.mpid);const me={id:save.mpid,nick:save.nick||'Pescatore'};
+  h='<div class="mprow" style="justify-content:space-between"><div><div class="mpl" style="margin:0">Codice della gara</div><div class="mpcode">'+MP.code+'</div></div><div style="text-align:right">'+info+'</div></div>'+
+  '<div class="mpl">Giocatori ('+(others.length+1)+' su '+MPMAX+')</div>'+list([me].concat(others))+
+  (MP.host?'<div class="mprow" style="margin-top:12px"><button class="btn pri" id="mpgo">Inizia la gara</button><button class="btn" id="mpinv">Invita amici</button><button class="btn" id="mpedit">Cambia impostazioni</button></div><div class="mpl" id="mpinvm">'+(others.length+1>=MPMAX?'La gara è al completo.':'Tocca "Invita amici" per mandare il link, oppure dagli il codice da scrivere in "Entra".')+'</div>':
+  '<div class="mpl">'+(MP.hostSeen?'In attesa che l\'organizzatore inizi la gara…':'L\'organizzatore non è collegato')+'</div>'+(others.length+1<MPMAX?'<div class="mprow"><button class="btn" id="mpinv">Invita amici</button></div><div class="mpl" id="mpinvm"></div>':''));b.innerHTML=h;return}
+ if(P==='run'){const{s,e}=mpTimes(),n=Date.now();h='<div>'+info+'</div><div class="mpl">'+(n<s?'Si parte tra '+Math.ceil((s-n)/1000)+' secondi':'Mancano '+mmss(e-n))+'</div>'+list(mpRank(),true)+'<div class="mprow" style="margin-top:12px"><button class="btn" id="mpquit">Abbandona la gara</button></div>';b.innerHTML=h;return}
+ if(P==='end'){const r=mpRank(),pos=r.findIndex(p=>p.id===save.mpid)+1;
+  h='<div>'+info+'</div><div class="mpl" style="font-size:18px;opacity:1;color:var(--gold)">'+(MP.prize||'')+'</div>'+list(r,true)+
+  '<div class="mprow" style="margin-top:12px">'+(MP.host?'<button class="btn pri" id="mpagain">Nuova gara</button>':'<span class="mpl">L\'organizzatore può avviare una nuova gara</span>')+'</div>';b.innerHTML=h}
+}
+const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+async function mpEnter(code,host){
+ MP.err='';$('mpb').innerHTML='<div class="mpl">Collegamento…</div>';
+ if(!await mpLib()){MP.err='Il gioco online non si può caricare qui: aprilo dal sito su GitHub, con internet attivo.';MP.phase=host?'setup':'home';mpRender();return}
+ let c=null;
+ if(host){for(const bi of[0,1]){const cd=mpNewCode(bi);c=await mpConnect(cd);if(c){code=cd;break}}}
+ else c=await mpConnect(code);
+ if(!c){MP.err='Nessuna connessione al server di gioco. Controlla internet e riprova.';MP.phase=host?'setup':'home';mpRender();return}
+ MP.c=c;MP.code=code;MP.host=host;MP.pl={};MP.fin=false;mpReset();
+ if(host){MP.cfg={v:1,host:save.mpid,loc:MP.sel.loc,dur:MP.sel.dur,mode:MP.sel.mode,state:'lobby',round:1,clock:save.clock,startAt:0,sentAt:Date.now()};mpCfg()}
+ else MP.cfg=null;
+ MP.phase='lobby';mpListen();mpMe();mpRender();
+ if(!host)setTimeout(()=>{if(!MP.c||MP.code!==code)return;if(!MP.cfg){MP.err='Codice non trovato: controlla di averlo scritto giusto.';mpLeave(true);return}
+  const others=Object.values(MP.pl).filter(p=>p.id!==save.mpid&&p.round===MP.cfg.round);if(others.length>=MPMAX){MP.err='La gara è piena: al massimo '+MPMAX+' giocatori.';mpLeave(true)}},2500);
+}
+function mpLeave(keepErr){if(MP.phase==='run')mpRestore();
+ if(MP.c){try{if(MP.host&&MP.cfg){MP.cfg.state='closed';mpCfg()}mpPub('p/'+save.mpid,null);const c=MP.c;setTimeout(()=>{try{c.end(true)}catch(e){}},300)}catch(e){}}
+ MP.c=null;MP.cfg=null;MP.pl={};MP.phase='home';MP.host=false;if(!keepErr)MP.err='';$('tpill').classList.remove('on');mpRender()}
+function mpStart(){const c=MP.cfg;mpReset();MP.fin=false;MP.prize='';
+ save.mpbak={loc:save.loc,post:save.post,clock:save.clock};save.loc=c.loc;save.post=1;save.clock=c.clock;target=null;applyMont();store();
+ MP.phase='run';mpMe();['mp','menu','start','locp','shop','gear','cal','diary','chp','savep','map'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});
+ $('cline').textContent=condLine();hud();msg('Gara! '+MPMODE[c.mode],2.5);SFX.level&&SFX.level()}
+function mpRestore(){if(save.mpbak){Object.assign(save,{loc:save.mpbak.loc,post:save.mpbak.post,clock:save.mpbak.clock});delete save.mpbak;target=null;applyMont();store();$('cline').textContent=condLine();hud()}}
+function mpCatch(f){if(MP.phase!=='run'||MP.fin)return;const{s,e}=mpTimes(),n=Date.now();if(n<s||n>e+60000)return;
+ const S=MP.score;S.n++;S.tot=+(S.tot+f.kg).toFixed(2);const m=MP.cfg.mode;
+ if(m==='lung'?f.cm>S.cm:f.kg>S.kg)S.fk=f.k;S.kg=Math.max(S.kg,+f.kg.toFixed(2));S.cm=Math.max(S.cm,f.cm);mpMe()}
+let mpCfgT=0;
+function mpTick(){if(!MP.c)return;
+ if(MP.host&&(MP.phase==='lobby'||MP.phase==='run')&&Date.now()-mpCfgT>5000){mpCfgT=Date.now();mpCfg()}
+ if(MP.phase!=='run')return;const{s,e}=mpTimes(),n=Date.now(),p=$('tpill');
+ const r=mpRank(),pos=r.findIndex(x=>x.id===save.mpid)+1,top=r[0];
+ p.classList.add('on');p.textContent=n<s?'Si parte tra '+Math.ceil((s-n)/1000)+'…':n<e?'⏱ '+mmss(e-n)+' · '+pos+'° di '+r.length+' · '+mpFmt(MP.score,MP.cfg.mode):'Tempo scaduto!';
+ if($('mp').classList.contains('on'))mpRender();
+ if(n>=e&&((st==='idle'&&!$('card').classList.contains('on'))||n>e+60000))mpFinish()}
+function mpFinish(){MP.fin=true;mpMe();mpRestore();const c=MP.cfg;
+ setTimeout(()=>{const r=mpRank(),pos=r.findIndex(x=>x.id===save.mpid)+1,many=r.length>1;
+  const got=mpVal(MP.score,c.mode)>0,eur=many&&got?[60,30,15][pos-1]||0:0,xp=got?(many?[40,25,15][pos-1]||10:10):3;save.coins+=eur;save.xp+=xp;store();hud();
+  MP.prize=got?'Sei arrivato '+pos+'° su '+r.length+(eur?': vinci '+eur+' €':'')+' e '+xp+' punti esperienza':'Nessun pesce preso: niente premio (+3 punti esperienza)';MP.phase='end';$('tpill').classList.remove('on');mpShow()},1500);
+ MP.phase='end';if(MP.host){c.state='end';mpCfg()}}
+$('mpb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.id==='mpnew'||b.id==='mpjoin'){const n=($('mpnick').value||'').trim().slice(0,16);if(!n){MP.err='Scrivi prima il tuo nome';mpRender();$('mpnick').focus();return}save.nick=n;store()}
+ if(b.id==='mpnew'){MP.err='';MP.phase='setup';if(!MP.sel.loc||LOCS[MP.sel.loc].lv>LVL()||isFrozen(MP.sel.loc))MP.sel.loc=isFrozen(save.loc)?'lago':save.loc;mpRender()}
+ else if(b.id==='mpjoin'){const cd=($('mpcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(cd.length!==5||[...cd].some(ch=>!MPA.includes(ch))){MP.err='Il codice ha 5 caratteri';mpRender();return}mpEnter(cd,false)}
+ else if(b.dataset.loc){MP.sel.loc=b.dataset.loc;mpRender()}else if(b.dataset.dur){MP.sel.dur=+b.dataset.dur;mpRender()}else if(b.dataset.mode){MP.sel.mode=b.dataset.mode;mpRender()}
+ else if(b.id==='mpmk'){if(MP.c){Object.assign(MP.cfg,{loc:MP.sel.loc,dur:MP.sel.dur,mode:MP.sel.mode,state:'lobby'});mpCfg();MP.phase='lobby';mpRender()}else mpEnter('',true)}
+ else if(b.id==='mpinv'){mpInvite()}
+ else if(b.id==='mpedit'){MP.sel={loc:MP.cfg.loc,dur:MP.cfg.dur,mode:MP.cfg.mode};MP.phase='setup';mpRender()}
+ else if(b.id==='mpgo'){Object.assign(MP.cfg,{state:'run',clock:save.clock,startAt:Date.now()+6000});MP.off=0;mpCfg();mpStart()}
+ else if(b.id==='mpagain'){MP.cfg.round++;MP.cfg.state='lobby';MP.fin=false;mpReset();mpCfg();MP.phase='lobby';mpMe();mpRender()}
+ else if(b.id==='mpquit'){if(confirmQuit()){mpLeave()}}
+});
+let quitArm=0;function confirmQuit(){if(Date.now()-quitArm<3000)return true;quitArm=Date.now();msg('Tocca ancora per abbandonare',2);return false}
+$('mpx').addEventListener('click',()=>{const P=MP.phase;if(P==='run'){$('mp').classList.remove('on');return}
+ if(P==='setup'&&MP.c){MP.phase='lobby';mpRender();return}
+ if(P==='lobby'||P==='end')mpLeave();
+ $('mp').classList.remove('on');$('start').classList.add('on');startStat()});
+function startStat(){$('sstat').textContent='Livello '+LVL()+' · '+save.coins+' € · '+Lc().n}
+$('s-single').addEventListener('click',()=>{$('start').classList.remove('on');renderMenu();$('menu').classList.add('on')});
+$('s-multi').addEventListener('click',()=>{$('start').classList.remove('on');mpOpen()});
+$('s-load').addEventListener('click',()=>{$('start').classList.remove('on');renderMenu();$('menu').classList.add('on');$('m-save').click()});
+$('m-mode').addEventListener('click',()=>{$('menu').classList.remove('on');startStat();$('start').classList.add('on')});
+startStat();
+
+function mpLink(){return location.origin+location.pathname+'?gara='+MP.code}
+async function mpInvite(){const url=mpLink(),c=MP.cfg,txt='Vieni a pescare con me! Gara a '+LOCS[c.loc].n+', '+c.dur+' minuti, '+MPMODE[c.mode].toLowerCase()+'. Codice '+MP.code+':';
+ const out=t=>{const e=$('mpinvm');if(e)e.textContent=t};
+ if(location.protocol==='file:'||!/^https?:/.test(location.protocol)){out('Il link funziona solo dal sito su GitHub. Codice: '+MP.code);return}
+ if(navigator.share){try{await navigator.share({title:'Pesca in Laguna',text:txt,url});out('Invito inviato!');return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(txt+' '+url);out('Link copiato: incollalo su WhatsApp o dove vuoi')}catch(e){out('Manda questo link: '+url)}}
+(function(){let q=null;try{q=new URLSearchParams(location.search).get('gara')}catch(e){}if(!q)return;
+ const cd=q.toUpperCase().replace(/[^A-Z0-9]/g,'');try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(cd.length!==5||[...cd].some(ch=>!MPA.includes(ch)))return;
+ $('start').classList.remove('on');MP.invite=cd;mpOpen();
+ if(save.nick)mpEnter(cd,false);else{MP.err='Sei stato invitato alla gara '+cd+': scrivi il tuo nome e tocca Entra.';mpRender();$('mpcode').value=cd}})();
+
 }
 </script>
 </body>
