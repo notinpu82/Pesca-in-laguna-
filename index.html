@@ -1619,6 +1619,7 @@ startStat();
 function mpLink(){return location.origin+location.pathname+'?gara='+MP.code}
 async function mpInvite(){const url=mpLink(),c=MP.cfg,txt='Vieni a pescare con me! Gara a '+LOCS[c.loc].n+', '+c.dur+' minuti, '+MPMODE[c.mode].toLowerCase()+'. Codice '+MP.code+':';
  const out=t=>{const e=$('mpinvm');if(e)e.textContent=t};
+ const APP='__PAGES_URL__';if(window.Android&&window.Android.share&&!APP.startsWith('__')){window.Android.share(txt+' '+APP+'?gara='+MP.code);out('Scegli l\'app con cui mandare l\'invito');return}
  if(location.protocol==='file:'||!/^https?:/.test(location.protocol)){out('Il link funziona solo dal sito su GitHub. Codice: '+MP.code);return}
  if(navigator.share){try{await navigator.share({title:'Pesca in Laguna',text:txt,url});out('Invito inviato!');return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(txt+' '+url);out('Link copiato: incollalo su WhatsApp o dove vuoi')}catch(e){out('Manda questo link: '+url)}}
