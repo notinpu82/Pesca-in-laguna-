@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1520">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pesca">
+<script>
+/* installazione come app (solo dal sito, es. GitHub Pages) */
+(function(){if(!/^https?:$/.test(location.protocol)||window.top!==window)return;
+ const h=document.head,add=(r,href,x)=>{const l=document.createElement('link');l.rel=r;l.href=href;if(x)l.sizes=x;h.appendChild(l)};
+ add('manifest','manifest.webmanifest');add('apple-touch-icon','apple-touch-icon.png','180x180');add('icon','icon-192.png');
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ window.__pwa=true;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;window.dispatchEvent(new Event('pwaready'))});})();
+</script>
 <title>Pesca in Laguna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -295,6 +308,8 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
     <button class="mbtn" id="s-multi">Più giocatori<small>Gare online con gli amici</small></button>
     <button class="mbtn" id="s-load">Carica partita<small>Riprendi con un codice di salvataggio</small></button>
   </div>
+  <button class="btn" id="s-inst" style="display:none;margin-top:10px">📲 Installa l'app sul telefono</button>
+  <div id="s-instm" class="mpl" style="display:none;max-width:640px;margin:8px auto 0;text-align:left"></div>
 </div></div>
 <div id="mp" class="ov"><div class="panel">
   <div class="shead"><b id="mpt">Più giocatori</b><span id="mpnet"></span><button class="btn" id="mpx">Indietro</button></div>
@@ -1589,6 +1604,17 @@ $('s-multi').addEventListener('click',()=>{$('start').classList.remove('on');mpO
 $('s-load').addEventListener('click',()=>{$('start').classList.remove('on');renderMenu();$('menu').classList.add('on');$('m-save').click()});
 $('m-mode').addEventListener('click',()=>{$('menu').classList.remove('on');startStat();$('start').classList.add('on')});
 startStat();
+
+/* tasto Installa app */
+(function(){const b=$('s-inst'),m=$('s-instm');
+ const inApp=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ function upd(){if(!window.__pwa||inApp()){b.style.display='none';return}b.style.display=(window.__bip||ios)?'':'none'}
+ b.addEventListener('click',async()=>{if(window.__bip){window.__bip.prompt();try{const r=await window.__bip.userChoice;if(r.outcome==='accepted'){m.style.display='';m.textContent='Fatto! Trovi "Pesca" tra le app del telefono.';window.__bip=null;upd()}}catch(e){}return}
+  if(ios){m.style.display='';m.innerHTML=/CriOS/.test(navigator.userAgent)?'Su iPhone con <b>Chrome</b>: tocca l\'icona <b>Condividi</b> (il quadrato con la freccia, in alto a destra nella barra dell\'indirizzo), poi <b>Aggiungi alla schermata Home</b> e <b>Aggiungi</b>.':'Su iPhone: tocca <b>Condividi</b> (il quadrato con la freccia), poi <b>Aggiungi alla schermata Home</b> e <b>Aggiungi</b>.'}});
+ addEventListener('pwaready',upd);addEventListener('appinstalled',()=>{window.__bip=null;upd()});upd();
+ if(window.__pwa&&!window.__bip&&!ios&&!inApp())setTimeout(()=>{if(!window.__bip){b.style.display='';b.onclick=null;b.addEventListener('click',()=>{if(!window.__bip){m.style.display='';m.innerHTML='Apri il menu di Chrome (i <b>tre puntini</b> in alto a destra) e tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.'}})}},4000);
+})();
 
 function mpLink(){return location.origin+location.pathname+'?gara='+MP.code}
 async function mpInvite(){const url=mpLink(),c=MP.cfg,txt='Vieni a pescare con me! Gara a '+LOCS[c.loc].n+', '+c.dur+' minuti, '+MPMODE[c.mode].toLowerCase()+'. Codice '+MP.code+':';
