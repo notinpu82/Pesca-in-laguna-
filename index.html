@@ -336,6 +336,9 @@ window.ASSETS={};
 <script src="dati8.js"></script>
 <script src="dati9.js"></script>
 <script src="dati10.js"></script>
+<script src="dati11.js"></script>
+<script src="dati12.js"></script>
+<script src="dati13.js"></script>
 <script>
 (function(){const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{set(v){d.set.call(this,ASSETS[v]||v)},get(){return d.get.call(this)}})})();
 const FI=k=>ASSETS['fish/'+k+'.png']||('fish/'+k+'.png');
@@ -441,6 +444,15 @@ const FISH={
  menola:{n:'Menola',d:'Spicara maena',kg:[.03,.2],str:.35,eur:3,min:0,col:'#8f9aa6',sh:'f'},
  tracina:{n:'Tracina',d:'Ragno · Trachinus draco',kg:[.05,.6],str:.4,eur:10,min:0,col:'#a89a6a',sh:'f',pn:'Attenzione alle spine velenose sul dorso!'},
  pescaprete:{n:'Pesce prete',d:'Lucerna · Uranoscopus scaber',kg:[.05,.6],str:.4,eur:6,min:0,col:'#7d7a62',sh:'f'},
+ murena:{n:'Murena',d:'Muraena helena',kg:[.5,6],str:.8,eur:8,min:0,col:'#5a4a2e',sh:'e',pn:'Attenzione ai denti!'},
+ totano:{n:'Totano',d:'Todarodes sagittatus',kg:[.2,2],str:.6,eur:14,min:0,col:'#c8907a',sh:'s'},
+ pagro:{n:'Pagro',d:'Pagrus pagrus',kg:[.3,6],str:.85,eur:28,min:18,col:'#d79a8a',sh:'f',shy:1},
+ cernia:{n:'Cernia',d:'Cernia bruna · Epinephelus marginatus',kg:[1,25],str:.95,eur:30,min:45,col:'#6b5a44',sh:'f'},
+ lampuga:{n:'Lampuga',d:'Corifena · Coryphaena hippurus',kg:[.5,12],str:.95,eur:12,min:0,col:'#9bbf4a',sh:'f'},
+ balestra:{n:'Pesce balestra',d:'Balistes capriscus',kg:[.3,2],str:.7,eur:6,min:0,col:'#8a8f74',sh:'f',pn:'Ha denti robusti: tiene bene l\'esca'},
+ spada:{n:'Pesce spada',d:'Xiphias gladius',kg:[15,200],str:1,eur:0,min:0,prot:1,pn:'Pesce spada: senza permesso di cattura va rilasciato',col:'#5a6c80',sh:'x'},
+ verdesca:{n:'Verdesca',d:'Squalo azzurro · Prionace glauca',kg:[10,120],str:.9,eur:0,min:0,prot:1,pn:'Squalo protetto: si rilascia sempre, dopo la foto',col:'#4f78a8',sh:'k'},
+ pagello:{n:'Pagello mormora',d:'Pagello · Pagellus acarne',kg:[.05,.6],str:.5,eur:12,min:17,col:'#d8b4a8',sh:'f'},
  sarago:{n:'Sarago',d:'Sarago maggiore · Diplodus sargus',kg:[.1,2],str:.7,eur:18,min:23,col:'#b9bfc4',sh:'f',shy:1},
  mormora:{n:'Mormora',d:'Lithognathus mormyrus',kg:[.08,1.2],str:.55,eur:14,min:20,col:'#c8c3b0',sh:'f'},
  ombrina:{n:'Ombrina',d:'Corbo bianco · Umbrina cirrosa',kg:[.3,6],str:.75,eur:20,min:0,col:'#a99a72',sh:'f'},
@@ -492,6 +504,15 @@ const SEAS={
  menola:{m:[.8,.8,.9,1,1.1,1.1,1,1,1,1,.9,.8],n:.1,a:1.1,d:1.2},
  tracina:{m:[.4,.4,.6,.9,1.2,1.3,1.3,1.3,1.2,.9,.6,.4],n:1.2,a:1.1,d:.7},
  pescaprete:{m:[.6,.6,.8,1,1.1,1.1,1.1,1.1,1,1,.8,.6],n:1,a:1,d:.8},
+ murena:{m:[.6,.6,.7,.9,1.1,1.3,1.3,1.3,1.2,1,.8,.6],n:1.8,a:1,d:.6},
+ totano:{m:[1,1.1,1.1,.9,.7,.6,.6,.7,.9,1.1,1.2,1.1],n:1.8,a:1,d:.5},
+ pagro:{m:[.4,.4,.6,.9,1.2,1.3,1.3,1.3,1.2,1,.6,.4],n:.2,a:1.4,d:1},
+ cernia:{m:[.2,.2,.3,.6,1,1.3,1.4,1.4,1.2,.8,.4,.2],n:.5,a:1.4,d:1},
+ lampuga:{m:[0,0,0,0,0,.3,.8,1.3,1.5,1.2,.4,0],n:.1,a:1.3,d:1.1},
+ balestra:{m:[0,0,0,.2,.6,1.2,1.5,1.5,1.3,.8,.2,0],n:.2,a:1.1,d:1.2},
+ spada:{m:[0,0,0,.1,.5,1,1.3,1.4,1.2,.7,.2,0],n:1.8,a:1.1,d:.4},
+ verdesca:{m:[0,0,.1,.4,.8,1.2,1.4,1.4,1.2,.8,.3,0],n:1.2,a:1.2,d:.9},
+ pagello:{m:[.6,.6,.7,.9,1.1,1.2,1.2,1.2,1.1,1,.8,.6],n:.4,a:1.1,d:1},
  sarago:{m:[.6,.6,.7,.9,1.1,1.2,1.2,1.2,1.2,1.2,1,.8],n:.7,a:1.5,d:.9},
  mormora:{m:[.2,.2,.4,.8,1.2,1.4,1.4,1.4,1.2,.8,.4,.2],n:1.3,a:1.4,d:.6},
  ombrina:{m:[.3,.3,.5,.9,1.2,1.3,1.3,1.3,1.3,1.1,.6,.4],n:1.5,a:1.5,d:.5},
@@ -572,7 +593,7 @@ const SEAS={
  storione:{m:[.6,.6,.8,1,1,1,.9,.9,1,1,.8,.6],n:1,a:1,d:1}
 };
 /* strato preferito (s superficie, m mezz'acqua, f fondo) e fondale preferito in metri */
-const LAY={pigo:[.2,1,1.4,1,20],savetta:[.2,1,1.4,.5,8],gardon:[.6,1.3,.8,0,15],blicca:[.3,1.1,1.3,0,10],acerina:[0,.6,2,1,30],bondella:[.2,1.3,1.2,8,60],gattopun:[0,.4,2.3,1,15],cobice:[0,.2,2.6,2,15],cheppia:[1.2,1.3,.4,1,10],aspio:[1.6,1,.3,1,10],lasca:[.4,1.2,1.2,0,4],latterino:[1.4,1,.2,0,5],castagnola:[.6,1.4,.6,1,20],donzella:[.2,1.2,1.2,1,20],tordo:[.2,1,1.5,0,15],sciarrano:[0,.8,1.8,1,25],bavosa:[0,.4,2.4,0,8],boga:[1,1.3,.5,1,25],menola:[.4,1.4,.8,3,30],tracina:[0,.2,2.5,1,25],pescaprete:[0,.1,2.6,2,30],salpa:[1,1.3,.6,0,15],spinarello:[.9,1.1,.6,0,3],ghiozzo:[0,.3,2.4,0,3],gobione:[0,.4,2.2,0,4],cobite:[0,.2,2.5,0,3],rodeo:[.6,1.3,.6,0,3],pseudorasbora:[1,1.2,.5,0,4],lampreda:[0,.2,2.5,0,3],vairone:[.8,1.2,.6,0,4],barbocan:[0,.4,2,0,4],ibrido:[.3,1,1.3,.3,8],temolo:[.8,1.3,.8,.2,6],sarago:[.3,1,1.4,1,20],mormora:[0,.3,2,.5,10],ombrina:[0,.4,2,.5,12],corvina:[.1,.8,1.5,1,20],sogliola:[0,0,2.5,.5,40],rombo:[0,.1,2.3,1,40],triglia:[0,.1,2.3,1,40],scorfano:[0,.3,2,1,40],gallinella:[0,.2,2.3,2,40],nasello:[0,.8,1.6,4,40],fragolino:[0,.6,1.6,2,40],occhiata:[1.6,1,.2,0,15],sugarello:[1.2,1.3,.4,1,40],sanpietro:[.1,1.2,1.2,4,40],palamita:[1.6,1,.2,2,40],tombarello:[1.6,1,.2,2,40],gattuccio:[0,.2,2.3,3,40],palombo:[0,.3,2.2,1,40],grongo:[0,.2,2.4,2,40],razza:[0,.1,2.4,2,40],trigone:[0,.1,2.4,1,40],dentice:[.2,1.2,1.3,4,40],ricciola:[.8,1.4,.8,4,40],tonno:[1.5,1.2,.3,6,40],barbo:[.1,.5,1.6,.4,5],breme:[.2,.8,1.6,1,8],salpino:[.2,1,1.5,6,20],marmorata:[.4,1.3,.9,2,20],scazzone:[0,.1,2,0,6],sanguinerola:[1.5,.8,.2,0,5],coregone:[.2,1.5,.8,10,65],agone:[1.6,1,.2,5,65],trotalac:[.6,1.4,.6,10,65],carpione:[.1,.8,1.4,25,65],bottatrice:[0,.2,2,10,65],fario:[.6,1.3,.8,0,8],salmerino:[.3,1.2,1.2,1,8],specchi:[.3,.6,1.8,1,8],scardola:[1.5,1,.3,0,6],triotto:[1,1.3,.6,0,8],sole:[.8,1.2,.6,0,3],siluro:[.3,.8,1.6,3,8],lucioperca:[.2,1,1.4,3,8],trota:[.8,1.4,.5,0,8],carpa:[.3,.6,1.8,1,8],carassio:[.3,1,1.4,0,8],tinca:[.05,.3,2,0,3.5],persico:[.3,1.4,.8,1,8],bass:[1.2,1.1,.5,0,3],luccio:[.6,1.4,.6,1,8],cavedano:[1.5,1,.3,0,8],alborella:[1.8,.8,.05,0,8],gatto:[.05,.3,2,0,8],amur:[1.3,1,.5,0,8],storione:[0,.2,2,2,8],anguela:[1.5,1,.2,0,10],go:[.02,.1,2,0,8],volpina:[1.3,1,.6,0,10],bosega:[1.2,1,.7,0,6],caustelo:[1,1.3,.8,0,10],branzino:[1.1,1.2,.9,1,14],orata:[.05,.3,1.8,1,14],passera:[0,.1,2,0,10],calamaro:[.4,1.5,.6,2,14],seppia:[.02,.3,2,1,14],anguilla:[.05,.3,1.8,0,14],aguglia:[1.8,.6,.05,2,14],sgombro:[1.4,1,.2,6,14],serra:[1.1,1.1,.4,6,14],leccia:[1,1.2,.4,7,14]};
+const LAY={cernia:[0,.6,1.8,6,60],lampuga:[1.8,.8,.1,3,60],balestra:[.3,1.2,1.3,2,40],spada:[.6,1.3,.8,10,60],verdesca:[1.4,1.2,.3,8,60],pagello:[0,.8,1.6,4,60],murena:[0,.3,2.4,1,30],totano:[.6,1.4,.8,10,60],pagro:[0,.8,1.8,4,60],pigo:[.2,1,1.4,1,20],savetta:[.2,1,1.4,.5,8],gardon:[.6,1.3,.8,0,15],blicca:[.3,1.1,1.3,0,10],acerina:[0,.6,2,1,30],bondella:[.2,1.3,1.2,8,60],gattopun:[0,.4,2.3,1,15],cobice:[0,.2,2.6,2,15],cheppia:[1.2,1.3,.4,1,10],aspio:[1.6,1,.3,1,10],lasca:[.4,1.2,1.2,0,4],latterino:[1.4,1,.2,0,5],castagnola:[.6,1.4,.6,1,20],donzella:[.2,1.2,1.2,1,20],tordo:[.2,1,1.5,0,15],sciarrano:[0,.8,1.8,1,25],bavosa:[0,.4,2.4,0,8],boga:[1,1.3,.5,1,25],menola:[.4,1.4,.8,3,30],tracina:[0,.2,2.5,1,25],pescaprete:[0,.1,2.6,2,30],salpa:[1,1.3,.6,0,15],spinarello:[.9,1.1,.6,0,3],ghiozzo:[0,.3,2.4,0,3],gobione:[0,.4,2.2,0,4],cobite:[0,.2,2.5,0,3],rodeo:[.6,1.3,.6,0,3],pseudorasbora:[1,1.2,.5,0,4],lampreda:[0,.2,2.5,0,3],vairone:[.8,1.2,.6,0,4],barbocan:[0,.4,2,0,4],ibrido:[.3,1,1.3,.3,8],temolo:[.8,1.3,.8,.2,6],sarago:[.3,1,1.4,1,20],mormora:[0,.3,2,.5,10],ombrina:[0,.4,2,.5,12],corvina:[.1,.8,1.5,1,20],sogliola:[0,0,2.5,.5,40],rombo:[0,.1,2.3,1,40],triglia:[0,.1,2.3,1,40],scorfano:[0,.3,2,1,40],gallinella:[0,.2,2.3,2,40],nasello:[0,.8,1.6,4,40],fragolino:[0,.6,1.6,2,40],occhiata:[1.6,1,.2,0,15],sugarello:[1.2,1.3,.4,1,40],sanpietro:[.1,1.2,1.2,4,40],palamita:[1.6,1,.2,2,40],tombarello:[1.6,1,.2,2,40],gattuccio:[0,.2,2.3,3,40],palombo:[0,.3,2.2,1,40],grongo:[0,.2,2.4,2,40],razza:[0,.1,2.4,2,40],trigone:[0,.1,2.4,1,40],dentice:[.2,1.2,1.3,4,40],ricciola:[.8,1.4,.8,4,40],tonno:[1.5,1.2,.3,6,40],barbo:[.1,.5,1.6,.4,5],breme:[.2,.8,1.6,1,8],salpino:[.2,1,1.5,6,20],marmorata:[.4,1.3,.9,2,20],scazzone:[0,.1,2,0,6],sanguinerola:[1.5,.8,.2,0,5],coregone:[.2,1.5,.8,10,65],agone:[1.6,1,.2,5,65],trotalac:[.6,1.4,.6,10,65],carpione:[.1,.8,1.4,25,65],bottatrice:[0,.2,2,10,65],fario:[.6,1.3,.8,0,8],salmerino:[.3,1.2,1.2,1,8],specchi:[.3,.6,1.8,1,8],scardola:[1.5,1,.3,0,6],triotto:[1,1.3,.6,0,8],sole:[.8,1.2,.6,0,3],siluro:[.3,.8,1.6,3,8],lucioperca:[.2,1,1.4,3,8],trota:[.8,1.4,.5,0,8],carpa:[.3,.6,1.8,1,8],carassio:[.3,1,1.4,0,8],tinca:[.05,.3,2,0,3.5],persico:[.3,1.4,.8,1,8],bass:[1.2,1.1,.5,0,3],luccio:[.6,1.4,.6,1,8],cavedano:[1.5,1,.3,0,8],alborella:[1.8,.8,.05,0,8],gatto:[.05,.3,2,0,8],amur:[1.3,1,.5,0,8],storione:[0,.2,2,2,8],anguela:[1.5,1,.2,0,10],go:[.02,.1,2,0,8],volpina:[1.3,1,.6,0,10],bosega:[1.2,1,.7,0,6],caustelo:[1,1.3,.8,0,10],branzino:[1.1,1.2,.9,1,14],orata:[.05,.3,1.8,1,14],passera:[0,.1,2,0,10],calamaro:[.4,1.5,.6,2,14],seppia:[.02,.3,2,1,14],anguilla:[.05,.3,1.8,0,14],aguglia:[1.8,.6,.05,2,14],sgombro:[1.4,1,.2,6,14],serra:[1.1,1.1,.4,6,14],leccia:[1,1.2,.4,7,14]};
 const MW=200,MH=90;
 
 const DEPTHS=[.5,1,2,3,5,8,12,20,30,'fondo'];
@@ -635,6 +656,21 @@ const CLO=i=>({notte:'canlo/p'+i+'_notte.jpg',mattina:'canlo/p'+i+'_mattina.jpg'
 const BIS=i=>({notte:'iseob/p'+i+'_notte.jpg',mattina:'iseob/p'+i+'_mattina.jpg',giorno:'iseob/p'+i+'_giorno.jpg',tramonto:'iseob/p'+i+'_tramonto.jpg'});
 const BMA=i=>({notte:'maggb/p'+i+'_notte.jpg',mattina:'maggb/p'+i+'_mattina.jpg',giorno:'maggb/p'+i+'_giorno.jpg',tramonto:'maggb/p'+i+'_tramonto.jpg'});
 const BGA=i=>({notte:'gardab/p'+i+'_notte.jpg',mattina:'gardab/p'+i+'_mattina.jpg',giorno:'gardab/p'+i+'_giorno.jpg',tramonto:'gardab/p'+i+'_tramonto.jpg'});
+const POR=i=>({notte:'orta/p'+i+'_notte.jpg',mattina:'orta/p'+i+'_mattina.jpg',giorno:'orta/p'+i+'_giorno.jpg',tramonto:'orta/p'+i+'_tramonto.jpg'});
+const PMAGX=i=>({notte:'maggp/p'+i+'_notte.jpg',mattina:'maggp/p'+i+'_mattina.jpg',giorno:'maggp/p'+i+'_giorno.jpg',tramonto:'maggp/p'+i+'_tramonto.jpg'});
+const PVIVX=i=>({notte:'viver/p'+i+'_notte.jpg',mattina:'viver/p'+i+'_mattina.jpg',giorno:'viver/p'+i+'_giorno.jpg',tramonto:'viver/p'+i+'_tramonto.jpg'});
+const PPOTX=i=>({notte:'potor/p'+i+'_notte.jpg',mattina:'potor/p'+i+'_mattina.jpg',giorno:'potor/p'+i+'_giorno.jpg',tramonto:'potor/p'+i+'_tramonto.jpg'});
+const PSESX=i=>({notte:'sesia/p'+i+'_notte.jpg',mattina:'sesia/p'+i+'_mattina.jpg',giorno:'sesia/p'+i+'_giorno.jpg',tramonto:'sesia/p'+i+'_tramonto.jpg'});
+const PTANX=i=>({notte:'tanaro/p'+i+'_notte.jpg',mattina:'tanaro/p'+i+'_mattina.jpg',giorno:'tanaro/p'+i+'_giorno.jpg',tramonto:'tanaro/p'+i+'_tramonto.jpg'});
+const PDORX=i=>({notte:'dora/p'+i+'_notte.jpg',mattina:'dora/p'+i+'_mattina.jpg',giorno:'dora/p'+i+'_giorno.jpg',tramonto:'dora/p'+i+'_tramonto.jpg'});
+const PVDAX=i=>({notte:'vdalaghi/p'+i+'_notte.jpg',mattina:'vdalaghi/p'+i+'_mattina.jpg',giorno:'vdalaghi/p'+i+'_giorno.jpg',tramonto:'vdalaghi/p'+i+'_tramonto.jpg'});
+const PGENX=i=>({notte:'genova/p'+i+'_notte.jpg',mattina:'genova/p'+i+'_mattina.jpg',giorno:'genova/p'+i+'_giorno.jpg',tramonto:'genova/p'+i+'_tramonto.jpg'});
+const PCINX=i=>({notte:'cinque/p'+i+'_notte.jpg',mattina:'cinque/p'+i+'_mattina.jpg',giorno:'cinque/p'+i+'_giorno.jpg',tramonto:'cinque/p'+i+'_tramonto.jpg'});
+const PPONX=i=>({notte:'ponente/p'+i+'_notte.jpg',mattina:'ponente/p'+i+'_mattina.jpg',giorno:'ponente/p'+i+'_giorno.jpg',tramonto:'ponente/p'+i+'_tramonto.jpg'});
+const PLGB=i=>({notte:'ligb/p'+i+'_notte.jpg',mattina:'ligb/p'+i+'_mattina.jpg',giorno:'ligb/p'+i+'_giorno.jpg',tramonto:'ligb/p'+i+'_tramonto.jpg'});
+const PGNB=i=>({notte:'genb/p'+i+'_notte.jpg',mattina:'genb/p'+i+'_mattina.jpg',giorno:'genb/p'+i+'_giorno.jpg',tramonto:'genb/p'+i+'_tramonto.jpg'});
+const PCQB=i=>({notte:'cinqb/p'+i+'_notte.jpg',mattina:'cinqb/p'+i+'_mattina.jpg',giorno:'cinqb/p'+i+'_giorno.jpg',tramonto:'cinqb/p'+i+'_tramonto.jpg'});
+const PPNB=i=>({notte:'ponb/p'+i+'_notte.jpg',mattina:'ponb/p'+i+'_mattina.jpg',giorno:'ponb/p'+i+'_giorno.jpg',tramonto:'ponb/p'+i+'_tramonto.jpg'});
 const BI=i=>({notte:'bianco/p'+i+'_notte.jpg',mattina:'bianco/p'+i+'_mattina.jpg',giorno:'bianco/p'+i+'_giorno.jpg',tramonto:'bianco/p'+i+'_tramonto.jpg'});
 const FI2=i=>({notte:'fissero/p'+i+'_notte.jpg',mattina:'fissero/p'+i+'_mattina.jpg',giorno:'fissero/p'+i+'_giorno.jpg',tramonto:'fissero/p'+i+'_tramonto.jpg'});
 const MI=i=>({notte:'mincio/p'+i+'_notte.jpg',mattina:'mincio/p'+i+'_mattina.jpg',giorno:'mincio/p'+i+'_giorno.jpg',tramonto:'mincio/p'+i+'_tramonto.jpg'});
@@ -887,6 +923,81 @@ const AREAS={
   posts:[{n:'Sotto il Monte Baldo',m:'B',d:'acqua profondissima tra le pareti a picco',x:60},{n:'Al largo di Sirmione',m:'S',d:'acqua turchese davanti al castello',x:140}],
   depth:(x,y)=>Math.max(6,Math.min(80,10+y*.5+4*Math.sin(x*.05))),top:'↑ lago aperto',shore:'#3f6f8a',shoreTxt:[['Barca',100]],marks:[],cx:60,
   fish:['carpione','trotalac','coregone','agone','salpino','persico','luccio','siluro','bottatrice','cavedano','anguilla','carpa','tinca','lucioperca','pigo']},
+ orta:{lv:36,water:'d',n:"Lago d'Orta",sub:'Orta San Giulio (Piemonte) · lago prealpino',tide:0,iw:1600,ih:900,dmax:30,cont:[1,2,4,8,15,25],
+  views:[{bg:POR(0),mask:'orta/p0_mask.png',hor:.52,near:.9},{bg:POR(1),mask:'orta/p1_mask.png',hor:.42,near:.9}],
+  posts:[{n:'Davanti all\'Isola di San Giulio',m:'I',d:'acqua calma davanti alla basilica',x:60},{n:'Spiaggia di sassi',m:'S',d:'acqua trasparente sulla sponda opposta',x:140}],
+  depth:depthA,top:'↑ verso il centro del lago',shore:'#7e9a5a',shoreTxt:[['Isola',60],['Sassi',140]],marks:[['sassi',60,8,0],['centro',140,45,1]],cx:60,
+  fish:['persico','luccio','trotalac','fario','coregone','cavedano','pigo','scardola','triotto','tinca','carpa','alborella','gardon','sole','bass','siluro']},
+ maggp:{lv:40,water:'d',dmax:30,cont:[1,2,4,8],n:"Lago Maggiore piemontese",sub:"Stresa e Verbania (Piemonte)",tide:0,iw:1600,ih:900,
+  views:[{bg:PMAGX(0),mask:'maggp/p0_mask.png',hor:0.52,near:.88},{bg:PMAGX(1),mask:'maggp/p1_mask.png',hor:0.5,near:.88}],
+  posts:[{n:'Isola dei Pescatori',m:'I',d:'acqua blu davanti alle case colorate',x:60},{n:'Porticciolo di Pallanza',m:'P',d:'tra le barche e i moli di pietra',x:140}],
+  depth:depthA,top:'↑ verso il centro del lago',marks:[['sassi',60,8,0],['centro',140,45,1]],shore:'#7e9a5a',shoreTxt:[['Isola',60],['Porticciolo',140]],cx:60,
+  fish:['trotalac','coregone','bondella','agone','persico','luccio','lucioperca','bottatrice','cavedano','pigo','alborella','siluro','sole','acerina']},
+ viver:{lv:40,water:'d',dmax:12,cont:[1,2,4,8],n:"Lago di Viverone",sub:"Viverone (Piemonte) · lago morenico",tide:0,iw:1600,ih:900,
+  views:[{bg:PVIVX(0),mask:'viver/p0_mask.png',hor:0.45,near:.88},{bg:PVIVX(1),mask:'viver/p1_mask.png',hor:0.4,near:.88}],
+  posts:[{n:'Canneto dei vigneti',m:'C',d:'tra le canne, colline coi vigneti',x:60},{n:'Ninfee e Alpi',m:'N',d:'riva erbosa con le ninfee, Alpi sullo sfondo',x:140}],
+  depth:depthA,top:'↑ verso il centro del lago',marks:[['sassi',60,8,0],['centro',140,45,1]],shore:'#7e9a5a',shoreTxt:[['Canneto',60],['Ninfee',140]],cx:60,
+  fish:['luccio','persico','bass','carpa','specchi','tinca','scardola','triotto','alborella','sole','gatto','cavedano','siluro','lucioperca','carassio']},
+ potor:{lv:40,water:'d',cur:0.5,dmax:3,cont:[.5,1,2],far:40,n:"Fiume Po a Torino",sub:"Murazzi e Valentino (Piemonte)",tide:0,iw:1600,ih:900,
+  views:[{bg:PPOTX(0),mask:'potor/p0_mask.png',hor:0.6,near:.95,far:40,depth:depthW(40)},{bg:PPOTX(1),mask:'potor/p1_mask.png',hor:0.6,near:.95,far:40,depth:depthW(40)}],
+  posts:[{n:'Ponte della Gran Madre',m:'P',d:'acqua verde lenta sotto il ponte',x:60},{n:'Castello del Valentino',m:'C',d:'riva erbosa del parco',x:140}],
+  depth:depthW(40),top:'↑ sponda opposta',marks:[],shore:'#7e9a5a',shoreTxt:[['Ponte',60],['Castello',140]],cx:60,
+  fish:['cavedano','barbo','carpa','luccio','siluro','aspio','scardola','triotto','alborella','gatto','persico','lucioperca','carassio','breme','pigo','savetta']},
+ sesia:{lv:40,water:'d',cur:1,dmax:3,cont:[.5,1,2],far:25,n:"Fiume Sesia",sub:"Valsesia (Piemonte) · acqua turchese",tide:0,iw:1600,ih:900,
+  views:[{bg:PSESX(0),mask:'sesia/p0_mask.png',hor:0.5,near:.95,far:25,depth:depthW(25)},{bg:PSESX(1),mask:'sesia/p1_mask.png',hor:0.55,near:.95,far:25,depth:depthW(25)}],
+  posts:[{n:'Massi della Valsesia',m:'M',d:'acqua turchese tra i massi',x:60},{n:'Ponte di Varallo',m:'P',d:'tratto largo sotto il vecchio ponte',x:140}],
+  depth:depthW(25),top:'↑ sponda opposta',marks:[],shore:'#7e9a5a',shoreTxt:[['Massi',60],['Ponte',140]],cx:60,
+  fish:['marmorata','fario','ibrido','temolo','trota','barbo','barbocan','vairone','scazzone','sanguinerola','cavedano']},
+ tanaro:{lv:40,water:'d',cur:0.5,dmax:3,cont:[.5,1,2],far:40,n:"Fiume Tanaro",sub:"Alba e Garessio (Piemonte)",tide:0,iw:1600,ih:900,
+  views:[{bg:PTANX(0),mask:'tanaro/p0_mask.png',hor:0.55,near:.95,far:40,depth:depthW(40)},{bg:PTANX(1),mask:'tanaro/p1_mask.png',hor:0.55,near:.95,far:40,depth:depthW(40)}],
+  posts:[{n:'Colline delle Langhe',m:'C',d:'fiume largo tra i vigneti',x:60},{n:'Alta valle di Garessio',m:'A',d:'acqua limpida tra i sassi',x:140}],
+  depth:depthW(40),top:'↑ sponda opposta',marks:[],shore:'#7e9a5a',shoreTxt:[['Colline',60],['Alta',140]],cx:60,
+  fish:['cavedano','barbo','barbocan','fario','marmorata','vairone','luccio','carpa','lasca','savetta','scazzone','sanguinerola','siluro','aspio']},
+ dora:{lv:40,water:'d',cur:1,dmax:3,cont:[.5,1,2],far:25,n:"Dora Baltea",sub:"Aosta e Forte di Bard (Valle d'Aosta)",tide:0,iw:1600,ih:900,
+  views:[{bg:PDORX(0),mask:'dora/p0_mask.png',hor:0.6,near:.95,far:25,depth:depthW(25)},{bg:PDORX(1),mask:'dora/p1_mask.png',hor:0.62,near:.95,far:25,depth:depthW(25)}],
+  posts:[{n:'Sotto il Monte Bianco',m:'S',d:'acqua di ghiacciaio veloce tra i massi',x:60},{n:'Forte di Bard',m:'F',d:'acqua più calma sotto la fortezza',x:140}],
+  depth:depthW(25),top:'↑ sponda opposta',marks:[],shore:'#7e9a5a',shoreTxt:[['Sotto',60],['Forte',140]],cx:60,
+  fish:['fario','marmorata','ibrido','temolo','trota','salmerino','scazzone','sanguinerola','vairone']},
+ vdalaghi:{lv:40,water:'d',dmax:12,cont:[1,2,4,8],frozen:[11,0,1,2,3,4],n:"Laghi della Valle d'Aosta",sub:"Lago Blu (Cervinia) e Lago di Lod",tide:0,iw:1600,ih:900,
+  views:[{bg:PVDAX(0),mask:'vdalaghi/p0_mask.png',hor:0.55,near:.88},{bg:PVDAX(1),mask:'vdalaghi/p1_mask.png',hor:0.55,near:.88}],
+  posts:[{n:'Lago Blu',m:'L',d:'il Cervino che si specchia nel lago',x:60},{n:'Lago di Lod',m:'L',d:'pascoli e baite intorno al lago',x:140}],
+  depth:depthA,top:'↑ verso il centro del lago',marks:[['sassi',60,8,0],['centro',140,45,1]],shore:'#7e9a5a',shoreTxt:[['Lago',60],['Lago',140]],cx:60,
+  fish:['salpino','fario','salmerino','trota','ibrido','scazzone','sanguinerola']},
+ genova:{lv:40,water:'s',dmax:20,cont:[2,5,10,15],n:"Genova",sub:"Lanterna e Boccadasse (Liguria)",tide:1,iw:1600,ih:900,
+  views:[{bg:PGENX(0),mask:'genova/p0_mask.png',hor:0.44,near:.88},{bg:PGENX(1),mask:'genova/p1_mask.png',hor:0.5,near:.88}],
+  posts:[{n:'Scogli della Lanterna',m:'S',d:'mare blu profondo davanti al porto',x:60},{n:'Boccadasse',m:'B',d:'borgo di pescatori, acqua trasparente',x:140}],
+  depth:(x,y)=>Math.max(1,Math.min(20,1.5+y*.22+1.5*Math.sin(x*.05))),top:'↑ mare aperto',marks:[],shore:'#7e9a5a',shoreTxt:[['Scogli',60],['Boccadasse',140]],cx:60,
+  fish:['sarago','orata','branzino','occhiata','salpa','sugarello','sgombro','aguglia','volpina','bosega','caustelo','seppia','calamaro','totano','murena','scorfano','castagnola','donzella','tordo','sciarrano','bavosa','boga','menola','dentice','pagro','serra','leccia','grongo','triglia','mormora','tracina','balestra','pagello','cernia']},
+ cinque:{lv:40,water:'s',dmax:20,cont:[2,5,10,15],n:"Cinque Terre",sub:"Manarola e Portovenere (Liguria)",tide:1,iw:1600,ih:900,
+  views:[{bg:PCINX(0),mask:'cinque/p0_mask.png',hor:0.55,near:.88},{bg:PCINX(1),mask:'cinque/p1_mask.png',hor:0.5,near:.88}],
+  posts:[{n:'Scogli di Manarola',m:'S',d:'mare blu e trasparente sotto le case colorate',x:60},{n:'Portovenere',m:'P',d:'mare profondo sotto la chiesa di San Pietro',x:140}],
+  depth:(x,y)=>Math.max(1,Math.min(20,1.5+y*.22+1.5*Math.sin(x*.05))),top:'↑ mare aperto',marks:[],shore:'#7e9a5a',shoreTxt:[['Scogli',60],['Portovenere',140]],cx:60,
+  fish:['sarago','orata','occhiata','salpa','dentice','pagro','murena','grongo','scorfano','castagnola','donzella','tordo','sciarrano','boga','menola','sugarello','sgombro','palamita','serra','leccia','ricciola','totano','calamaro','seppia','fragolino','sanpietro','triglia','balestra','pagello','cernia']},
+ ponente:{lv:40,water:'s',dmax:20,cont:[2,5,10,15],n:"Riviera di Ponente",sub:"Sanremo e Alassio (Liguria)",tide:1,iw:1600,ih:900,
+  views:[{bg:PPONX(0),mask:'ponente/p0_mask.png',hor:0.5,near:.88},{bg:PPONX(1),mask:'ponente/p1_mask.png',hor:0.32,near:.88}],
+  posts:[{n:'Diga di Sanremo',m:'D',d:'massi del porto, mare azzurro',x:60},{n:'Spiaggia di Alassio',m:'S',d:'sabbia fine, l\'isola Gallinara all\'orizzonte',x:140}],
+  depth:(x,y)=>Math.max(1,Math.min(20,1.5+y*.22+1.5*Math.sin(x*.05))),top:'↑ mare aperto',marks:[],shore:'#7e9a5a',shoreTxt:[['Diga',60],['Spiaggia',140]],cx:60,
+  fish:['sarago','orata','branzino','mormora','ombrina','occhiata','salpa','sugarello','sgombro','aguglia','volpina','caustelo','seppia','calamaro','totano','tracina','pescaprete','triglia','sogliola','rombo','razza','serra','leccia','murena','tordo','boga','balestra','pagello']},
+ ligb:{lv:43,water:'s',n:'Liguria in barca',sub:'Portofino e Camogli · pesca in barca',tide:1,iw:1600,ih:900,dmax:60,cont:[10,20,40,55],
+  views:[{bg:PLGB(0),mask:'ligb/p0_mask.png',hor:.5,near:.84},{bg:PLGB(1),mask:'ligb/p1_mask.png',hor:.5,near:.84}],
+  posts:[{n:'Faro di Portofino',m:'P',d:'mare blu profondissimo sotto il promontorio',x:60},{n:'Davanti a Camogli',m:'C',d:'al largo delle case alte e colorate',x:140}],
+  depth:(x,y)=>Math.max(8,Math.min(60,12+y*.55+4*Math.sin(x*.05))),top:'↑ mare aperto',shore:'#3f6f9a',shoreTxt:[['Barca',100]],marks:[],cx:60,
+  fish:['dentice','pagro','ricciola','tonno','palamita','tombarello','sgombro','sugarello','serra','leccia','sarago','orata','occhiata','salpa','totano','calamaro','seppia','murena','grongo','scorfano','sanpietro','fragolino','nasello','gallinella','triglia','menola','boga','castagnola','sciarrano','gattuccio','palombo','razza','cernia','lampuga','balestra','pagello','spada','verdesca']},
+ genb:{lv:43,water:'s',n:'Genova in barca',sub:'Lanterna e Nervi · pesca in barca',tide:1,iw:1600,ih:900,dmax:45,cont:[10,20,30,40],
+  views:[{bg:PGNB(0),mask:'genb/p0_mask.png',hor:.52,near:.84},{bg:PGNB(1),mask:'genb/p1_mask.png',hor:.52,near:.84}],
+  posts:[{n:'Fuori dalla diga della Lanterna',m:'L',d:'mare mosso davanti al porto e alla Lanterna',x:60},{n:'Al largo di Nervi',m:'N',d:'sotto la scogliera rossa con le ville e le palme',x:140}],
+  depth:(x,y)=>Math.max(6,Math.min(45,10+y*.4+3*Math.sin(x*.05))),top:'↑ mare aperto',shore:'#3f6f9a',shoreTxt:[['Barca',100]],marks:[],cx:60,
+  fish:['dentice','pagro','ricciola','tonno','palamita','tombarello','sgombro','sugarello','serra','leccia','sarago','orata','branzino','occhiata','salpa','totano','calamaro','seppia','murena','grongo','scorfano','sanpietro','fragolino','nasello','gallinella','triglia','menola','boga','castagnola','sciarrano','gattuccio','palombo','cernia','lampuga','balestra','pagello','spada','verdesca']},
+ cinqb:{lv:44,water:'s',n:'Cinque Terre in barca',sub:'Vernazza e Portovenere · pesca in barca',tide:1,iw:1600,ih:900,dmax:55,cont:[10,20,35,50],
+  views:[{bg:PCQB(0),mask:'cinqb/p0_mask.png',hor:.66,near:.86},{bg:PCQB(1),mask:'cinqb/p1_mask.png',hor:.49,near:.84}],
+  posts:[{n:'Davanti a Vernazza',m:'V',d:'sotto il borgo colorato e la torre',x:60},{n:'Isola del Tino',m:'T',d:'tra il faro del Tino e Portovenere',x:140}],
+  depth:(x,y)=>Math.max(8,Math.min(55,12+y*.5+4*Math.sin(x*.05))),top:'↑ mare aperto',shore:'#3f6f9a',shoreTxt:[['Barca',100]],marks:[],cx:60,
+  fish:['dentice','pagro','ricciola','tonno','palamita','tombarello','sgombro','sugarello','serra','leccia','sarago','orata','occhiata','salpa','totano','calamaro','seppia','murena','grongo','scorfano','sanpietro','fragolino','nasello','gallinella','triglia','menola','boga','castagnola','sciarrano','tordo','gattuccio','palombo','razza','cernia','lampuga','balestra','pagello','spada','verdesca']},
+ ponb:{lv:44,water:'s',n:'Riviera di Ponente in barca',sub:'Isola Gallinara e Sanremo · pesca in barca',tide:1,iw:1600,ih:900,dmax:50,cont:[10,20,30,45],
+  views:[{bg:PPNB(0),mask:'ponb/p0_mask.png',hor:.57,near:.86},{bg:PPNB(1),mask:'ponb/p1_mask.png',hor:.52,near:.84}],
+  posts:[{n:'Isola Gallinara',m:'G',d:'acqua trasparente sotto l\'isola con la torre',x:60},{n:'Al largo di Sanremo',m:'S',d:'mare blu davanti al porto e alle serre',x:140}],
+  depth:(x,y)=>Math.max(6,Math.min(50,10+y*.45+4*Math.sin(x*.05))),top:'↑ mare aperto',shore:'#3f6f9a',shoreTxt:[['Barca',100]],marks:[],cx:60,
+  fish:['dentice','pagro','ricciola','tonno','palamita','tombarello','sgombro','sugarello','serra','leccia','sarago','orata','occhiata','salpa','totano','calamaro','seppia','murena','grongo','scorfano','sanpietro','fragolino','nasello','gallinella','triglia','menola','boga','castagnola','sciarrano','tordo','gattuccio','palombo','razza','cernia','lampuga','balestra','pagello','spada','verdesca']},
  zattere:{lv:3,water:'s',n:'Zattere ai Saloni',sub:'Canale della Giudecca · laguna',tide:1,iw:1600,ih:675,
   views:[{bg:ZB,mask:'skymask.png',hor:.34,near:.83}],
   posts:[{n:'Postazione A',d:'vicino alla buca',x:35},{n:'Postazione B',d:'centro',x:100},{n:'Postazione C',d:'davanti alla secca',x:165}],
@@ -910,7 +1021,7 @@ const AREAS={
 };
 /* ogni foto è un luogo a sé con 3 postazioni (sinistra, centro, destra); i luoghi si sbloccano un livello alla volta */
 /* luoghi mescolati: uno nuovo ogni 2 livelli */
-const SPOTLV={lago:1,zattere:1,mondo:1,lago_1:2,spgu:2,brian:2,parad:3,tramb:3,garda:3,sottom:4,cuori:4,sabbioni:4,alleghe:5,jesolo:5,lago_2:5,eraclea:6,brian_1:6,caorle:6,garda_1:7,bibione:7,cuori_1:7,cnr:8,alleghe_1:8,giudecca:8,brian_2:9,giudecca_1:9,garda_2:9,giudecca_2:10,cuori_2:10,alleghe_2:10,fissero:11,mincio:11,bianco:11,fissero_1:12,mincio_1:12,bianco_1:12,fissero_2:13,mincio_2:13,bianco_2:13,scroce:14,scroce_1:14,scroce_2:14,sile:15,sile_1:15,noce:15,noce_1:16,verm:16,verm_1:16,sarca:17,sarca_1:17,corn:17,corn_1:18,nemb:18,nemb_1:18,cism:19,cism_1:19,resia:19,resia_1:20,trieste:20,trieste_1:20,isonzo:21,isonzo_1:21,tagl:21,tagl_1:22,barcis:22,barcis_1:22,marano:23,marano_1:23,grado:23,grado_1:24,gradob:24,gradob_1:24,maranob:25,maranob_1:25,triesteb:25,triesteb_1:26,como:26,como_1:26,iseo:27,iseo_1:27,magg:27,magg_1:28,idro:28,idro_1:28,garl:29,garl_1:29,po:29,po_1:30,ticino:30,ticino_1:30,adda:31,adda_1:31,oglio:31,oglio_1:32,mant:32,mant_1:32,canlo:33,canlo_1:33,iseob:33,iseob_1:34,maggb:34,maggb_1:34,gardab:35,gardab_1:35};
+const SPOTLV={lago:1,zattere:1,mondo:1,lago_1:2,spgu:2,brian:2,parad:3,tramb:3,garda:3,sottom:4,cuori:4,sabbioni:4,alleghe:5,jesolo:5,lago_2:5,eraclea:6,brian_1:6,caorle:6,garda_1:7,bibione:7,cuori_1:7,cnr:8,alleghe_1:8,giudecca:8,brian_2:9,giudecca_1:9,garda_2:9,giudecca_2:10,cuori_2:10,alleghe_2:10,fissero:11,mincio:11,bianco:11,fissero_1:12,mincio_1:12,bianco_1:12,fissero_2:13,mincio_2:13,bianco_2:13,scroce:14,scroce_1:14,scroce_2:14,sile:15,sile_1:15,noce:15,noce_1:16,verm:16,verm_1:16,sarca:17,sarca_1:17,corn:17,corn_1:18,nemb:18,nemb_1:18,cism:19,cism_1:19,resia:19,resia_1:20,trieste:20,trieste_1:20,isonzo:21,isonzo_1:21,tagl:21,tagl_1:22,barcis:22,barcis_1:22,marano:23,marano_1:23,grado:23,grado_1:24,gradob:24,gradob_1:24,maranob:25,maranob_1:25,triesteb:25,triesteb_1:26,como:26,como_1:26,iseo:27,iseo_1:27,magg:27,magg_1:28,idro:28,idro_1:28,garl:29,garl_1:29,po:29,po_1:30,ticino:30,ticino_1:30,adda:31,adda_1:31,oglio:31,oglio_1:32,mant:32,mant_1:32,canlo:33,canlo_1:33,iseob:33,iseob_1:34,maggb:34,maggb_1:34,gardab:35,gardab_1:35,orta:35,orta_1:36,maggp:36,maggp_1:36,viver:37,viver_1:37,potor:37,potor_1:38,sesia:38,sesia_1:38,tanaro:39,tanaro_1:39,dora:39,dora_1:40,vdalaghi:40,vdalaghi_1:40,genova:41,genova_1:41,cinque:41,cinque_1:42,ponente:42,ponente_1:42,ligb:43,ligb_1:43,genb:43,genb_1:44,cinqb:44,cinqb_1:44,ponb:45,ponb_1:45};
 const LOCS={};
 for(const[k,a]of Object.entries(AREAS)){
  if(a.views.length===1){LOCS[k]={...a,area:k,an:a.n,lv:SPOTLV[k]||a.lv};continue}
@@ -933,12 +1044,12 @@ const BAITS={
  coreano:{wt:'s',n:'Coreano',p:15,q:10,w:{anguela:10,go:30,volpina:14,bosega:12,caustelo:12,branzino:10,passera:12,orata:3,anguilla:4,sogliola:4,mormora:6,triglia:4,sarago:3,occhiata:3,gallinella:3,fragolino:3,castagnola:4,donzella:5,tordo:5,sciarrano:4,bavosa:5,boga:4,menola:3,tracina:3,pescaprete:2,latterino:3}},
  americano:{lv:2,wt:'s',n:'Americano',p:20,q:10,big:1.4,w:{volpina:10,bosega:8,branzino:18,orata:10,passera:10,anguilla:6,go:4,mormora:14,sogliola:10,ombrina:10,sarago:8,triglia:6,rombo:3,razza:3,gallinella:5,corvina:4,fragolino:4,tordo:4,sciarrano:4,tracina:4,pescaprete:3,bavosa:3}},
  arenicola:{lv:2,wt:'s',n:'Arenicola',p:25,q:10,big:1.3,w:{orata:22,branzino:15,passera:18,volpina:6,go:6,anguilla:4,mormora:18,sogliola:12,ombrina:8,sarago:6,triglia:6,rombo:4,gallinella:3}},
- gamberetto:{lv:2,wt:'s',n:'Gamberetto vivo',p:25,q:10,w:{seppia:4,branzino:30,orata:6,volpina:8,go:8,passera:5,serra:4,leccia:1,aguglia:6,sgombro:6,corvina:10,ombrina:8,sarago:6,scorfano:6,occhiata:6,fragolino:6,triglia:3,gallinella:5,dentice:2,sugarello:4,salpa:3,sciarrano:6,tordo:5,donzella:3,boga:3,latterino:2}},
- granchio:{lv:3,wt:'s',n:'Granchio',p:20,q:5,big:1.5,w:{orata:30,branzino:10,go:3,sarago:12,ombrina:10,corvina:8,scorfano:4,razza:3}},
- cozza:{wt:'s',n:'Cozza',p:15,q:10,w:{orata:20,volpina:10,bosega:10,caustelo:6,go:6,branzino:4,passera:4,sarago:14,occhiata:6,mormora:4,scorfano:3,salpa:4,tordo:6,bavosa:6,castagnola:3,donzella:3}},
+ gamberetto:{lv:2,wt:'s',n:'Gamberetto vivo',p:25,q:10,w:{seppia:4,branzino:30,orata:6,volpina:8,go:8,passera:5,serra:4,leccia:1,aguglia:6,sgombro:6,corvina:10,ombrina:8,sarago:6,scorfano:6,occhiata:6,fragolino:6,triglia:3,gallinella:5,dentice:2,sugarello:4,salpa:3,sciarrano:6,tordo:5,donzella:3,boga:3,latterino:2,pagro:4,balestra:5,pagello:5}},
+ granchio:{lv:3,wt:'s',n:'Granchio',p:20,q:5,big:1.5,w:{orata:30,branzino:10,go:3,sarago:12,ombrina:10,corvina:8,scorfano:4,razza:3,pagro:4,murena:3,balestra:4,cernia:2}},
+ cozza:{wt:'s',n:'Cozza',p:15,q:10,w:{orata:20,volpina:10,bosega:10,caustelo:6,go:6,branzino:4,passera:4,sarago:14,occhiata:6,mormora:4,scorfano:3,salpa:4,tordo:6,bavosa:6,castagnola:3,donzella:3,balestra:3}},
  mollica:{wt:'e',n:'Mollica di pane',p:5,q:20,w:{breme:6,scardola:15,triotto:6,specchi:8,cavedano:20,carpa:10,carassio:8,amur:8,volpina:30,bosega:25,caustelo:25,orata:2,go:1,anguela:12,boga:5,latterino:5,castagnola:3,salpa:6,lasca:4}},
- sardina:{lv:3,wt:'s',n:'Sardina',p:20,q:5,big:1.8,w:{branzino:14,serra:12,leccia:3,anguilla:10,sgombro:6,aguglia:4,palombo:10,gattuccio:8,grongo:8,razza:6,nasello:8,sugarello:6,palamita:4,tombarello:3,dentice:3,ricciola:2,trigone:3,tonno:1,rombo:3}},
- strisce:{lv:3,wt:'s',n:'Strisce di calamaro',p:20,q:10,big:1.3,w:{branzino:16,anguilla:10,passera:8,serra:6,go:4,aguglia:8,sgombro:6,nasello:10,gattuccio:10,grongo:8,scorfano:8,palombo:6,razza:6,gallinella:6,fragolino:6,rombo:4,trigone:2,sanpietro:4,sciarrano:5,tracina:5,pescaprete:4,menola:4,boga:3}},
+ sardina:{lv:3,wt:'s',n:'Sardina',p:20,q:5,big:1.8,w:{branzino:14,serra:12,leccia:3,anguilla:10,sgombro:6,aguglia:4,palombo:10,gattuccio:8,grongo:8,razza:6,nasello:8,sugarello:6,palamita:4,tombarello:3,dentice:3,ricciola:2,trigone:3,tonno:1,rombo:3,murena:6,pagro:3,totano:3,verdesca:1,lampuga:2,balestra:4,pagello:4}},
+ strisce:{lv:3,wt:'s',n:'Strisce di calamaro',p:20,q:10,big:1.3,w:{branzino:16,anguilla:10,passera:8,serra:6,go:4,aguglia:8,sgombro:6,nasello:10,gattuccio:10,grongo:8,scorfano:8,palombo:6,razza:6,gallinella:6,fragolino:6,rombo:4,trigone:2,sanpietro:4,sciarrano:5,tracina:5,pescaprete:4,menola:4,boga:3,murena:8,totano:4,pagro:3,pagello:5,balestra:3}},
  bigattini:{wt:'d',n:'Bigattini',p:10,q:30,w:{barbo:10,breme:14,salpino:8,sanguinerola:12,scazzone:3,coregone:10,agone:8,carpione:2,triotto:15,scardola:10,sole:10,fario:8,salmerino:8,alborella:25,carassio:15,cavedano:12,trota:15,persico:6,tinca:5,carpa:3,temolo:4,vairone:10,barbocan:6,ibrido:4,spinarello:3,ghiozzo:3,gobione:5,cobite:2,rodeo:3,pseudorasbora:5,lampreda:1,lasca:8,latterino:6,boga:3,pigo:6,savetta:5,gardon:8,blicca:7,acerina:4,bondella:4}},
  camole:{lv:2,wt:'d',n:'Camole del miele',p:15,q:15,w:{barbo:8,breme:6,salpino:10,marmorata:4,coregone:12,carpione:2,fario:20,salmerino:18,trota:35,persico:6,cavedano:6,tinca:4,temolo:10,vairone:6,barbocan:4,ibrido:6,gobione:3,ghiozzo:2,bondella:3,pigo:3}},
  lombrico:{wt:'d',n:'Lombrico',p:10,q:15,w:{barbo:14,breme:10,marmorata:6,scazzone:6,salpino:4,bottatrice:10,sole:12,fario:8,siluro:2,lucioperca:3,persico:20,tinca:15,gatto:15,carpa:8,trota:10,carassio:8,luccio:1,temolo:4,vairone:6,barbocan:8,ibrido:10,ghiozzo:5,gobione:5,cobite:3,lampreda:2,lasca:5,pigo:4,savetta:3,acerina:5,gattopun:10,cobice:3}},
@@ -957,16 +1068,16 @@ const BAITS={
  minnow:{marmorata:8,trotalac:12,lv:3,wt:'e',n:'Minnow',p:45,q:1,art:1,spin:1,big:1.4,w:{bass:20,luccio:15,lucioperca:10,siluro:3,trota:6,branzino:20,serra:10,leccia:5,palamita:8,tombarello:6,sugarello:4,ricciola:3,dentice:2,sciarrano:3,tracina:2,aspio:14}},
  gomma:{lv:2,wt:'e',n:'Esca in gomma',p:25,q:1,art:1,spin:1,w:{bass:20,persico:15,lucioperca:12,luccio:8,branzino:8}},
  anguele:{lv:3,wt:'s',n:'Anguele vive',p:25,q:10,big:1.4,w:{seppia:30,branzino:20,calamaro:10,serra:8,leccia:5,sugarello:8,palamita:6,tombarello:6,sanpietro:4,ricciola:3,dentice:3,rombo:3}},
- totanara:{lv:2,wt:'s',n:'Totanara',p:40,q:1,art:1,w:{calamaro:60,seppia:40}},
- vivomare:{lv:7,wt:'s',n:'Sugarello vivo',p:35,q:5,big:2,w:{ricciola:20,dentice:12,palamita:10,tonno:3,serra:8,leccia:8,branzino:8}},
- calintero:{lv:8,wt:'s',n:'Calamaro intero',p:40,q:5,big:2.2,w:{tonno:2,dentice:10,grongo:10,ricciola:6,palombo:4}},
+ totanara:{lv:2,wt:'s',n:'Totanara',p:40,q:1,art:1,w:{calamaro:60,seppia:40,totano:40}},
+ vivomare:{lv:7,wt:'s',n:'Sugarello vivo',p:35,q:5,big:2,w:{ricciola:20,dentice:12,palamita:10,tonno:3,serra:8,leccia:8,branzino:8,cernia:6,lampuga:8,spada:2,verdesca:2}},
+ calintero:{lv:8,wt:'s',n:'Calamaro intero',p:40,q:5,big:2.2,w:{tonno:2,dentice:10,grongo:10,ricciola:6,palombo:4,murena:4,pagro:4,spada:4,verdesca:4,cernia:5}},
  tremolina:{wt:'s',n:'Tremolina',p:15,q:10,w:{orata:8,branzino:12,sarago:10,mormora:12,sogliola:6,volpina:8,go:10,passera:8,triglia:5,ombrina:5,corvina:4}},
  cannolicchio:{lv:3,wt:'s',n:'Cannolicchio',p:20,q:10,w:{orata:15,sarago:15,mormora:10,sogliola:8,ombrina:6,triglia:4,occhiata:4}},
  bibi:{lv:4,wt:'s',n:'Bibi',p:35,q:5,big:1.4,w:{orata:25,mormora:18,ombrina:12,sarago:12,rombo:5,sogliola:6,branzino:6}},
  paguro:{lv:4,wt:'s',n:'Paguro',p:25,q:5,big:1.4,w:{orata:25,sarago:15,corvina:8,scorfano:6,ombrina:6}},
  filetti:{lv:2,wt:'s',n:'Filetti di sgombro',p:15,q:10,big:1.3,w:{palombo:10,gattuccio:10,grongo:8,serra:10,branzino:10,razza:6,nasello:6,anguilla:6}},
  silmare:{lv:2,wt:'s',n:'Siliconico da mare',p:25,q:1,art:1,spin:1,w:{branzino:20,serra:8,scorfano:6,gallinella:4,sugarello:6,corvina:6}},
- metaljig:{lv:3,wt:'s',n:'Metal jig',p:30,q:1,art:1,spin:1,w:{sgombro:15,serra:15,palamita:12,tombarello:10,sugarello:12,aguglia:6,leccia:6,branzino:8}},
+ metaljig:{lv:3,wt:'s',n:'Metal jig',p:30,q:1,art:1,spin:1,w:{sgombro:15,serra:15,palamita:12,tombarello:10,sugarello:12,aguglia:6,leccia:6,branzino:8,lampuga:6}},
  stick:{lv:4,wt:'s',n:'Stickbait',p:40,q:1,art:1,spin:1,big:1.3,w:{branzino:25,serra:15,leccia:10,palamita:6,aguglia:4}},
  camfarina:{wt:'d',n:'Camola della farina',p:8,q:20,w:{trota:20,persico:8,cavedano:8,triotto:6,fario:10,salmerino:8,scardola:4,temolo:5,vairone:6,ibrido:6,temolo:6}},
  formaggio:{wt:'d',n:'Formaggio',p:6,q:20,w:{cavedano:20,barbo:12,carpa:6,gatto:8,tinca:3}},
@@ -986,7 +1097,7 @@ const BAITS={
  cannocchia:{lv:4,wt:'s',n:'Cannocchia',p:30,q:5,big:1.4,w:{orata:22,branzino:16,ombrina:12,corvina:10,sarago:8,mormora:6,sogliola:5,rombo:4,scorfano:4}},
  moleca:{lv:5,wt:'s',n:'Moleca (granchio molle)',p:40,q:5,big:1.5,w:{orata:25,branzino:20,corvina:12,ombrina:12,sarago:8,anguilla:6,grongo:5}},
  sabiki:{lv:2,wt:'s',n:'Sabiki (piumette)',p:12,q:1,w:{sgombro:25,sugarello:22,boga:15,aguglia:6,menola:8,latterino:8,occhiata:4}},
- popper:{lv:8,wt:'s',n:'Popper e jig',p:60,q:1,art:1,spin:1,big:1.8,w:{tonno:4,ricciola:15,palamita:15,tombarello:12,serra:10,leccia:8,dentice:5}}
+ popper:{lv:8,wt:'s',n:'Popper e jig',p:60,q:1,art:1,spin:1,big:1.8,w:{tonno:4,ricciola:15,palamita:15,tombarello:12,serra:10,leccia:8,dentice:5,lampuga:12}}
 };
 const BAITDESC={cannocchia:'La canocia della laguna, intera o a pezzi: orate e spigole grosse',moleca:'Granchio verde appena cambiato il guscio: l\'esca più amata dalle orate',sabiki:'Trenino di piumette: sgombri, sugarelli e boghe a branchi',portasassi:'Larva di tricottero presa sotto i sassi del torrente: trote e temoli',moschera:'Trenino di mosche con la bombarda, la tecnica trentina: temoli e trote',minnowtorr:'Piccolo pesciolino finto che affonda: trote fario e marmorate nelle buche',ninfa:'Mosca sommersa piombata, serve la canna da mosca: temoli e trote',secca:'Mosca che galleggia, serve la canna da mosca: temoli e trote in bollata',streamer:'Mosca grande che imita un pesciolino, serve la canna da mosca: marmorate e lacustri',tremolina:'Il verme di laguna: va bene per quasi tutti i pesci di mare',cannolicchio:'Mollusco da spiaggia: orate, saraghi e mormore',bibi:'Verme grosso e costoso: le orate più grandi',paguro:'Granchio eremita: orate e saraghi di scogliera',filetti:'Strisce di sgombro: palombi, gattucci e gronghi di notte',silmare:'Gomma morbida da mare: branzini e scorfani',metaljig:'Metallo da lanciare lontano: sgombri, serra e palamite',stick:'Artificiale di superficie: i branzini più grossi',camfarina:'Larva economica: trote e persici',formaggio:'Cubetti di formaggio: cavedani e barbi',patata:'Patata lessa a pezzi: carpe e amur',canapa:'Semi cotti: scardole, triotti e barbi',tigernut:'Tubero dolce: carpe grosse',popup:'Boiles galleggiante: carpe selettive',rotante:'Cucchiaino rotante: trote e persici di fiume',ondulante:'Cucchiaio pesante: lucci e trote lacustri',spinnerbait:'Artificiale con palette: bass e lucci tra le erbe',vivomare:'Esca viva per i grandi predatori: ricciole, dentici, tonni',calintero:'Calamaro intero, innescato di notte: tonno, dentice, grongo e palombo',popper:'Artificiali pesanti da lanciare sulle mangianze: servono canna da big game o da jigging',caster:'Bigattini diventati crisalide: pesci più grossi del bigattino',pinkie:'Bigattino piccolo: alborelle e pesce fine',fouillis:'Larve minuscole da pastura: pesce fine in gara',verdevase:'Larva rossa di chironomo: carassi, breme e tinche',coreano:'Prende un po\' di tutto',americano:'Verme grosso: cefali grandi, branzini, orate',arenicola:'Il preferito di orate e passere',gamberetto:'Branzini e predatori',granchio:'Per le orate grosse',cozza:'Orate e cefali',mollica:'Cefali',sardina:'Predatori grossi e bisati',strisce:'Branzini, bisati e passere',anguele:'Pesciolini vivi: seppie, branzini e predatori',bigattini:'Lago: alborelle, carassi, trote, cavedani',camole:'Lago: l\'esca regina per le trote',lombrico:'Lago: persici, tinche, pesci gatto',mais:'Lago: carpe, carassi, tinche, amur',boiles:'Lago: carpe grosse, amur, storioni',pellet:'Lago: storioni e carpe',pesciolino:'Lago: lucci, persici trota, persici',pastatrota:'Lago: pasta colorata per trote e salmerini',polenta:'Lago: la classica veneta per carpe, amur e tinche',pastella:'Lago: carassi, scardole, triotti',cucchiaino:'Artificiale da spinning: trote, persici, bass, lucci',minnow:'Artificiale da spinning: predatori di lago e di mare',gomma:'Artificiale da spinning: bass, persici, lucioperca',totanara:'Artificiale per calamari e seppie, non si consuma'};
 const GEAR={
@@ -2054,7 +2165,7 @@ const waterOf=k=>Object.values(LOCS).some(L=>L.water==='d'&&L.fish.includes(k))?
 let dtab='zattere',aqAnim=null;
 function fishThumb(k,dark){const sp=FISH[k];return PICS[k]?'<img src="'+FI(PICS[k])+'" alt="" style="'+(dark?'filter:brightness(0);opacity:.45':'')+'">':'<svg viewBox="0 0 200 80">'+SHAPE[sp.sh].split('%COL%').join(dark?'#0b1520':sp.col)+'</svg>'}
 function renderDiary(){
- const tabs=[['lago','Laghetto'],['zattere','Laguna'],['garda','Garda'],['alleghe','Alleghe'],['brian','Brian'],['cuori','Cuori'],['bianco','C. Bianco'],['fissero','Fissero'],['mincio','Mincio'],['mondo','Mondo Pesca'],['spgu','S. Pietro in Gu'],['parad','Paradiso S.'],['sottom','Sottomarina'],['sabbioni','P. Sabbioni'],['jesolo','Jesolo'],['eraclea','Eraclea M.'],['caorle','Caorle'],['bibione','Bibione'],['cnr','Piattaforma'],['giudecca','Giudecca'],['noce','Noce'],['verm','Vermigliana'],['sarca','Sarca'],['corn','Cornisello'],['nemb','Nembia'],['cism','Cismon'],['resia','Resia'],['scroce','S. Croce'],['tramb','Trambacche'],['sile','Sile'],['trieste','Trieste'],['isonzo','Isonzo'],['tagl','Tagliamento'],['barcis','Barcis'],['marano','Marano'],['grado','Grado'],['gradob','Grado barca'],['maranob','Marano barca'],['triesteb','Trieste barca'],['como','Como'],['iseo','Iseo'],['magg','Maggiore'],['idro','Idro'],['garl','Garda LO'],['po','Po'],['ticino','Ticino'],['adda','Adda'],['oglio','Oglio'],['mant','Mantova'],['canlo','Canali LO'],['iseob','Iseo barca'],['maggb','Maggiore barca'],['gardab','Garda barca'],['aqs','Acquario marino'],['aqd','Acquario d\'acqua dolce']];
+ const tabs=[['lago','Laghetto'],['zattere','Laguna'],['garda','Garda'],['alleghe','Alleghe'],['brian','Brian'],['cuori','Cuori'],['bianco','C. Bianco'],['fissero','Fissero'],['mincio','Mincio'],['mondo','Mondo Pesca'],['spgu','S. Pietro in Gu'],['parad','Paradiso S.'],['sottom','Sottomarina'],['sabbioni','P. Sabbioni'],['jesolo','Jesolo'],['eraclea','Eraclea M.'],['caorle','Caorle'],['bibione','Bibione'],['cnr','Piattaforma'],['giudecca','Giudecca'],['noce','Noce'],['verm','Vermigliana'],['sarca','Sarca'],['corn','Cornisello'],['nemb','Nembia'],['cism','Cismon'],['resia','Resia'],['scroce','S. Croce'],['tramb','Trambacche'],['sile','Sile'],['trieste','Trieste'],['isonzo','Isonzo'],['tagl','Tagliamento'],['barcis','Barcis'],['marano','Marano'],['grado','Grado'],['gradob','Grado barca'],['maranob','Marano barca'],['triesteb','Trieste barca'],['como','Como'],['iseo','Iseo'],['magg','Maggiore'],['idro','Idro'],['garl','Garda LO'],['po','Po'],['ticino','Ticino'],['adda','Adda'],['oglio','Oglio'],['mant','Mantova'],['canlo','Canali LO'],['iseob','Iseo barca'],['maggb','Maggiore barca'],['gardab','Garda barca'],['orta','Orta'],['maggp','Maggiore pie'],['viver','di Viverone'],['potor','Po a Torino'],['sesia','Sesia'],['tanaro','Tanaro'],['dora','Dora Baltea'],['vdalaghi','Laghi della '],['genova','Genova'],['cinque','Cinque Terre'],['ponente','Riviera di P'],['ligb','Liguria barca'],['genb','Genova barca'],['cinqb','5 Terre barca'],['ponb','Ponente barca'],['aqs','Acquario marino'],['aqd','Acquario d\'acqua dolce']];
  $('dtabs').innerHTML=tabs.map(([k,n])=>'<button data-t="'+k+'" class="'+(k===dtab?'on':'')+'">'+n+'</button>').join('');
  cancelAnimationFrame(aqAnim);
  if(dtab==='aqs'||dtab==='aqd'){const w=dtab==='aqs'?'s':'d',list=save.aq[w];
