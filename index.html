@@ -140,7 +140,7 @@ body:has(#locp.on) #menu .mm,body:has(#locp.on) #menu .mtop,body:has(#start.on) 
 .mbtn{min-height:52px;border-radius:16px;border:1px solid var(--line);background:rgba(10,22,34,.72);font-size:24px;font-weight:700;display:grid;align-content:center;gap:2px}
 .mbtn small{font-size:14px;font-weight:500;opacity:.8}
 .mbtn.pri{background:var(--sea);border-color:transparent}
-#tpill{position:absolute;left:68px;top:14px;padding:5px 12px;border-radius:16px;font-size:15px;font-weight:600;color:var(--gold);display:none}
+#tpill{position:absolute;left:50%;transform:translateX(-50%);top:62px;white-space:nowrap;max-width:calc(100% - 160px);overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-radius:16px;font-size:15px;font-weight:600;color:var(--gold);display:none}
 #tpill.on{display:block}
 #gear .panel,#cal .panel{width:min(820px,97vw);height:min(95vh,560px);display:flex;flex-direction:column;padding:10px 14px;background:rgba(10,22,34,.95)}
 .gcols,.ccols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:6px}
@@ -1806,7 +1806,7 @@ function closeCard(coins,bonus,aqw){
 /* logica */
 let clT=0,svT=0;
 function update(dt){
- if(!$('menu').classList.contains('on'))save.clock+=dt*6000;clT-=dt;svT-=dt;if(clT<=0){clT=.5;$('cline').textContent=condLine();tourTick();mpTick()}if(svT<=0){svT=5;store()}
+ if(!$('menu').classList.contains('on'))save.clock+=dt*12000;clT-=dt;svT-=dt;if(clT<=0){clT=.5;$('cline').textContent=condLine();tourTick();mpTick()}if(svT<=0){svT=5;store()}
  if(st==='landing'&&t-landT>.95){st='catch';showCard()}
  SFX.tick(dt,{water:Lc().water,wx:wxNow,t,fight:st==='fight',reel,drag:st==='fight'&&!reel&&lastPull>.3,speed:G('reel').sp,night:tod(now())==='n',menu:$('menu').classList.contains('on')});
  if(msgT&&t>msgT){$('msg').classList.remove('on');msgT=0}
@@ -2117,7 +2117,22 @@ function weeklyOf(d){const dw=d.getDay(),m=d.getMonth(),wk=Math.floor(doy(d)/7);
  else if(dw===5){loc='garda';id=m>=5&&m<=8?'agon':(wk%2?'coreg':'pers')}
  else return null;
  const t=TT[id];return Object.assign({id,loc,h0:7,h1:10,fee:20,pr:[150,80,40]},t)}
-function npcScores(d,t){const b=d.getFullYear()*400+doy(d);return(t.champ?t.champ.npc:NPC).map((n,i)=>{const r=seeded(b+i*13.7);return{n,v:+(t.r[0]+r*(t.r[1]-t.r[0])).toFixed(2)}})}
+const tId=t=>t.champ?t.champ.id:t.id;
+function refP(t){const L=LVL(),e=(save.tperf||{})[tId(t)],sk=(save.tperf||{})[t.m==='max'?'_skm':'_sk'],base=sk?t.r[1]*sk:t.m==='max'?t.r[1]*(1+L*.012):t.r[1]*(1+L*.02);return Math.max(t.r[0],e?Math.max(base*.6,e):base)}
+const NPLAN={};
+function npcPlan(d,t){const key=dkey(d)+'|'+tId(t);if(NPLAN[key])return NPLAN[key];
+ const TP=save.tP||(save.tP={});if(!TP[key]){TP[key]=+refP(t).toFixed(2);const ks=Object.keys(TP);if(ks.length>200)delete TP[ks[0]]}
+ const P=TP[key],b=d.getFullYear()*400+doy(d)+tId(t).length*3.3,names=t.champ?t.champ.npc:NPC;
+ const fs=names.map((n,i)=>(1.12-i*.12)*(.88+.24*seeded(b+i*13.7))).map(x=>Math.max(.22,x));
+ const ord=names.map((n,i)=>i).sort((a,c)=>seeded(b+a*2.9)-seeded(b+c*2.9));
+ const plan=names.map((n,i)=>{const fin=Math.max(t.r[0]*.5,P*fs[ord[i]]),nc=5+Math.floor(seeded(b+i*5.1)*10),ev=[];
+  for(let j=0;j<nc;j++)ev.push({t:Math.pow(seeded(b+i*7.7+j*1.31),.9),w:.3+1.4*seeded(b+i*3.9+j*2.17)});ev.sort((a,c)=>a.t-c.t);
+  if(t.m==='max'){const top=Math.floor(seeded(b+i*8.3)*nc);ev.forEach((e,j)=>e.w=j===top?fin:fin*(.35+.55*seeded(b+i*9.1+j)))}else{const S=ev.reduce((a,e)=>a+e.w,0);ev.forEach(e=>e.w=e.w/S*fin)}
+  return{n,fin:+fin.toFixed(2),ev}});
+ NPLAN[key]=plan;return plan}
+function npcScores(d,t,f){const pl=npcPlan(d,t);if(f==null||f>=1)return pl.map(x=>({n:x.n,v:x.fin}));
+ return pl.map(x=>{let v=0;x.ev.forEach(e=>{if(e.t<=f)v=t.m==='max'?Math.max(v,e.w):v+e.w});return{n:x.n,v:+v.toFixed(2)}})}
+const tFrac=(d,t)=>Math.max(0,Math.min(1,(hrs(d)-t.h0)/(t.h1-t.h0)));
 function inTour(){const d=now(),t=tourOf(d);return t&&t.loc===Lc().area&&save.tour&&save.tour.k===dkey(d)&&!save.tour.done&&hrs(d)>=t.h0&&hrs(d)<t.h1?t:null}
 function tourCatch(f){const t=inTour();if(!t||f.cm<f.sp.min||f.sp.prot)return;if(t.sp&&!t.sp.includes(f.k))return;
  save.tour.v=t.m==='max'?Math.max(save.tour.v,f.kg):save.tour.v+f.kg;store()}
@@ -2129,15 +2144,26 @@ function tourTick(){
  const [y,m,dd]=save.tour.k.split('-').map(Number),td=new Date(y,m-1,dd),t=tourOf(td);if(!t){save.tour.done=true;return}
  const over=d>new Date(y,m-1,dd,Math.floor(t.h1),0);
  if(over){if(st==='idle'&&!$('card').classList.contains('on'))finishTour(td,t);return}
- if(dkey(d)===save.tour.k){p.classList.add('on');p.textContent=t.loc!==Lc().area?'Gara a '+LOCS[t.loc].an+(hrs(d)<t.h0?' alle '+fmtH(t.h0):' in corso'):hrs(d)<t.h0?'Gara alle '+fmtH(t.h0):'Gara: '+save.tour.v.toFixed(2)+' kg · '+rankNow(td,t)+'° · fino alle '+fmtH(t.h1)}
+ if(dkey(d)===save.tour.k){p.classList.add('on');p.textContent=t.loc!==Lc().area?'Gara a '+LOCS[t.loc].an+(hrs(d)<t.h0?' alle '+fmtH(t.h0):' in corso'):hrs(d)<t.h0?'Gara alle '+fmtH(t.h0):raceLive(td,t)}
 }
-function rankNow(td,t){const v=save.tour.v;return 1+npcScores(td,t).filter(x=>x.v>v).length}
+function rankNow(td,t,f){const v=save.tour.v;return 1+npcScores(td,t,f).filter(x=>x.v>v).length}
+let rcMsgT=0;
+function raceLive(td,t){const d=now(),f=tFrac(d,t),T=save.tour,cur=npcScores(td,t,f),v=T.v,rk=1+cur.filter(x=>x.v>v).length,ld=cur.slice().sort((a,b)=>b.v-a.v)[0];
+ const left=(t.h1-hrs(d))*60;if(!T.w60&&left<=60&&left>0){T.w60=1;msg('⏱️ Ultima ora di gara!',2.2)}else if(!T.w15&&left<=15&&left>0){T.w15=1;msg('⏱️ Ultimi 15 minuti: dai tutto!',2.2)}
+ if(T.lr&&rk!==T.lr&&st!=='fight'&&performance.now()>rcMsgT){rcMsgT=performance.now()+9000;
+  if(rk<T.lr)msg(rk===1?'🥇 Sei passato in testa alla gara!':'📈 Sali al '+rk+'° posto!',2.4);
+  else{const who=cur.filter(x=>x.v>v).sort((a,b)=>a.v-b.v)[0];msg('📣 '+(who?who.n:'Un avversario')+' ti supera! Sei '+rk+'°',2.4)}}
+ else if(T.lf!=null&&performance.now()>rcMsgT&&st!=='fight'){const pl=npcPlan(td,t);for(const x of pl){const e=x.ev.find(e=>e.t>T.lf&&e.t<=f&&e.w>x.fin*(t.m==='max'?.95:.22));if(e){rcMsgT=performance.now()+12000;msg('📣 '+x.n+(t.m==='max'?' ha preso un pesce da '+e.w.toFixed(2)+' kg!':' ha preso un bel pesce: +'+e.w.toFixed(2)+' kg'),2.4);break}}}
+ T.lr=rk;T.lf=f;
+ const gap=rk===1?(()=>{const s2=cur.slice().sort((a,b)=>b.v-a.v)[0];return s2?' · +'+(v-s2.v).toFixed(2)+' sul 2°':''})():' · al 1° mancano '+(ld.v-v).toFixed(2)+' kg';
+ return(t.m==='max'?'Gara (pesce più grande): ':'Gara (peso totale): ')+v.toFixed(2)+' kg · '+rk+'°'+gap+' · fino alle '+fmtH(t.h1)}
 function tourGear(td,t){if(!t.big)return[];const L=LVL(),b=td.getFullYear()*400+doy(td),out=[];
  [['rod',2],['reel',1],['line',0]].forEach(([c,up],i)=>{const ok=it=>it.br&&it.br!=='Generica'&&(c!=='rod'||it.ty===t.big);
   let pool=GEAR[c].filter(it=>ok(it)&&(it.lv||1)<=L+up&&(it.lv||1)>=L+up-2);if(!pool.length)pool=GEAR[c].filter(it=>ok(it)&&(it.lv||1)<=L+up);if(!pool.length)pool=GEAR[c].filter(ok);
   pool.sort((a,b)=>a.p-b.p);const top=pool.slice(-4);out.push(top.length?{c,it:top[Math.floor(seeded(b+i*7.3)*top.length)]}:null)});return out}
 function finishTour(td,t){
- save.tour.done=true;const v=+save.tour.v.toFixed(2),all=npcScores(td,t).concat([{n:'Tu',v}]).sort((a,b)=>b.v-a.v),pos=v>0?all.findIndex(x=>x.n==='Tu')+1:all.length;
+ save.tour.done=true;{const P=save.tperf||(save.tperf={}),id=tId(t),x=+save.tour.v.toFixed(2);if(x>0){P[id]=P[id]?+(P[id]*.6+x*.4).toFixed(2):x;const sk=t.m==='max'?'_skm':'_sk',r=x/t.r[1];P[sk]=P[sk]?+(P[sk]*.7+r*.3).toFixed(3):+r.toFixed(3)}}
+ const v=+save.tour.v.toFixed(2),all=npcScores(td,t).concat([{n:'Tu',v}]).sort((a,b)=>b.v-a.v),pos=v>0?all.findIndex(x=>x.n==='Tu')+1:all.length;
  const prize=t.pr[pos-1]||0,xp=[50,30,15][pos-1]||5;save.coins+=prize;save.xp+=xp;
  let gw='';if(v>0&&pos<=3){const g=tourGear(td,t)[pos-1];if(g){const it=g.it;if(save.own[g.c].includes(it.id)){save.coins+=it.p;gw=' + '+it.n+' (ce l\'avevi già: ti danno '+it.p+' €)'}else{save.own[g.c].push(it.id);(save.won=save.won||[]).push(it.id);gw=' + in premio: '+it.n}}}
  let cw='';if(t.champ){const C=t.champ,y=td.getFullYear();(save.champ=save.champ||{})[C.id+y+'_'+t.prova]={v,pos};
@@ -2288,7 +2314,7 @@ const TUT=[
  ['🔴','L\'abboccata','Guarda il galleggiante: se <b>tocca appena</b> aspetta, è il pesce che assaggia. Quando <b>va sotto</b> premi subito <b>FERRA</b>! Troppo presto e scappa, troppo tardi e ti mangia l\'esca.<br><b>Ritira</b> recupera tutto, <b>Avvicina</b> porta l\'esca un po\' più vicino.'],
  ['⚡','Il combattimento','Tieni premuto <b>RECUPERA</b> per tirare il pesce verso di te. Guarda la <b>tensione</b>: se sale troppo <b>molla</b>, o il filo si rompe. Se la lenza è troppo lenta il pesce si slama.<br>Attento: il filo nel mulinello può finire, i pesci coi denti tagliano il nylon e sopra i 2 kg serve il guadino.'],
  ['🐟','La cattura','Quando lo prendi puoi <b>Rilasciarlo</b>, metterlo <b>In acquario</b> o <b>Tenerlo</b> e venderlo. I pesci <b>sotto misura</b> e le <b>specie protette</b> si possono solo rilasciare. Ogni pesce che tieni ti dà soldi ed esperienza, e i più grossi diventano i tuoi record.'],
- ['🌦️','Quando e come','Ogni pesce ha le sue <b>stagioni</b>, le sue <b>ore</b> e la sua <b>profondità</b>. In laguna conta anche la <b>marea</b>. Scegli l\'esca giusta: ogni esca piace a pesci diversi.<br>Il tempo scorre: <b>10 secondi sono 1 minuto</b> di gioco. Nel menu il tempo si ferma.'],
+ ['🌦️','Quando e come','Ogni pesce ha le sue <b>stagioni</b>, le sue <b>ore</b> e la sua <b>profondità</b>. In laguna conta anche la <b>marea</b>. Scegli l\'esca giusta: ogni esca piace a pesci diversi.<br>Il tempo scorre: <b>5 secondi sono 1 minuto</b> di gioco. Nel menu il tempo si ferma.'],
  ['🧰','L\'attrezzatura','Nel <b>Negozio</b> trovi tante marche, divise in categorie che si sbloccano col livello (Principiante, Amatore, Esperto, Agonista, Campione). La tua attrezzatura regge quanto il <b>pezzo più debole</b> tra canna e filo; l\'amo decide la taglia dei pesci.<br>In <b>Attrezzatura</b> monti e salvi le montature per acqua <b>dolce</b> e <b>salata</b>.'],
  ['🏆','Gare e trofei','Nel <b>Calendario</b> tocca un giorno con la gara: vedi luogo, orario, livello richiesto e premi, e puoi iscriverti. Nei <b>Trofei</b> i primi tre vincono anche attrezzatura: canna, mulinello o filo!<br>Il tutorial lo ritrovi nel menu.']];
 let tutI=0;
