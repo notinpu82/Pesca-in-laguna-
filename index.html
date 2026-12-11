@@ -162,7 +162,8 @@ body:has(#locp.on) #menu .mm,body:has(#locp.on) #menu .mtop,body:has(#start.on) 
 #evp .panel{width:min(560px,94vw);max-height:94vh;overflow-y:auto;padding:12px 18px;background:rgba(10,22,34,.96)}
 .evbtn{display:block;width:100%;text-align:left;font:inherit;font-size:16px;line-height:1.35;background:rgba(255,201,74,.1);cursor:pointer}
 #tres .panel{width:min(460px,94vw);padding:12px 18px;background:rgba(10,22,34,.95)}
-#menu{position:fixed}.mtop{position:absolute;right:12px;top:10px;display:flex;gap:8px}.mtop .btn{min-height:38px;font-size:15px;padding:0 12px}
+#menu{position:fixed}.mtop{position:absolute;right:12px;top:10px;display:flex;gap:8px}
+#menu.on{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#menu .mtop{position:static;justify-content:center;flex-wrap:wrap;padding:10px 10px 0}#menu .mm{margin:0 auto;padding:4px 0 28px}#menu h1{margin-top:6px}.mtop .btn{min-height:38px;font-size:15px;padding:0 12px}
 #diary .panel{width:min(820px,97vw);height:min(95vh,560px);display:flex;flex-direction:column;padding:10px 14px;background:rgba(10,22,34,.95)}
 #dbody{flex:1;min-height:0;overflow-y:auto}
 .dsum{color:var(--gold);font-weight:600;margin:2px 0 6px}
