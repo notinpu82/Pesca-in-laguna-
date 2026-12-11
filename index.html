@@ -42,6 +42,7 @@ button:disabled{opacity:.45;cursor:default}
 .tool{width:66px;height:62px;border-radius:14px;display:grid;place-items:center;align-content:center;gap:2px;padding:0}
 .tool svg{width:26px;height:26px}.tool span{font-size:13px;font-weight:600}
 .ui{transition:opacity .35s}
+.bgl{flex-basis:100%;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:4px 0 0}
 body.busy .ui:not(#lv){opacity:0;pointer-events:none!important}
 body.busy #lv{pointer-events:none}
 body:has(#menu.on) .ui,body:has(#menu.on) #main{opacity:0;pointer-events:none!important}
@@ -1586,9 +1587,10 @@ main.addEventListener('pointerdown',e=>{
 const up=()=>{if(st==='charging')doCast();reel=false};
 main.addEventListener('pointerup',up);main.addEventListener('pointercancel',up);main.addEventListener('pointerleave',()=>{reel=false});
 $('back').addEventListener('click',()=>{if(st==='waiting'){if(!hasBait)useBait();st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
+let fBW=null;
 function renderBait(){
- const ks=Object.keys(BAITS).filter(k=>nb(k)>0||k===save.bait);
- $('blist').innerHTML=ks.map(k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>').join('')||'<span>Niente esche: comprale al negozio</span>';
+ const ks=Object.keys(BAITS).filter(k=>nb(k)>0||k===save.bait),bt=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>',w0=Lc().water==='s'?'s':'d',grp=[[w0],[w0==='s'?'d':'s']].map(([w])=>[w,ks.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===w0))]).filter(g=>g[1].length);
+ $('blist').innerHTML=grp.map(([w,l])=>'<span class="bgl">'+(w==='s'?'Acqua salata':'Acqua dolce')+'</span>'+l.map(bt).join('')).join('')||'<span>Niente esche: comprale al negozio</span>';
  $('dlist').innerHTML=DEPTHS.map((v,i)=>'<button data-d="'+i+'" class="'+(i===save.bd?'on':'')+'">'+(v==='fondo'?'Sul fondo':v+' m')+'</button>').join('');
  const pa=save.past&&save.past.loc===save.loc&&save.clock<save.past.t;$('bpast').textContent=pa?'Pastura attiva':'Usa pastura ('+save.pastura+')';$('bpast').disabled=pa||save.pastura<=0;
 }
@@ -1636,7 +1638,7 @@ function renderMap(){
 }
 $('sclose').addEventListener('click',()=>{$('shop').classList.remove('on');hud()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderShop()});
-$('sfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const K=FKEY[tab];if(b.dataset.ty){fT[tab]=b.dataset.ty;const bb=fB[tab]||'tutte';if(bb!=='tutte'&&!GEAR[tab].some(r=>r.br===bb&&(fT[tab]==='tutte'||r[K]===fT[tab])))fB[tab]='tutte'}if(b.dataset.br)fB[tab]=b.dataset.br;renderShop();$('slist').scrollTop=0});
+$('sfilt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bw){fBW=b.dataset.bw;renderShop();return}const K=FKEY[tab];if(b.dataset.ty){fT[tab]=b.dataset.ty;const bb=fB[tab]||'tutte';if(bb!=='tutte'&&!GEAR[tab].some(r=>r.br===bb&&(fT[tab]==='tutte'||r[K]===fT[tab])))fB[tab]='tutte'}if(b.dataset.br)fB[tab]=b.dataset.br;renderShop();$('slist').scrollTop=0});
 $('slist').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,id=b.dataset.i;
  if(tab==='acc'){const it=GEAR.acc.find(x=>x.id===id);
@@ -1671,7 +1673,9 @@ function renderShop(){
   return;
  }
  if(tab==='bait'){
-  $('slist').innerHTML=Object.keys(BAITS).map(k=>{const b=BAITS[k],cur=k===save.bait;
+  const bw=fBW||Lc().water||'d';
+  $('sfilt').innerHTML='<div class="tabs fl">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([k,n])=>'<button data-bw="'+k+'" class="'+(k===bw?'on':'')+'">'+n+'</button>').join('')+'</div>';
+  $('slist').innerHTML='<div class="cath"><b>'+(bw==='s'?'Esche per acqua salata':'Esche per acqua dolce')+'</b><span>'+(bw==='s'?'mare, laguna e pesca in barca':'fiumi, laghi e torrenti')+'</span></div>'+Object.keys(BAITS).filter(k=>BAITS[k].wt===bw||BAITS[k].wt==='e').map(k=>{const b=BAITS[k],cur=k===save.bait;
    return'<div class="it'+(cur?' cur':'')+'"><div><b>'+b.n+'</b><small>'+WN[b.wt]+' · '+BAITDESC[k]+' · ne hai '+nb(k)+'</small></div>'+
    (nb(k)>0&&!cur?'<button class="btn" data-a="use" data-i="'+k+'">Usa</button>':'')+
    ((b.lv||1)>LVL()?'<button class="btn" disabled>Livello '+b.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+k+'"'+(save.coins<b.p?' disabled':'')+'>'+b.q+' pz · '+b.p+' €</button>')+'</div>'}).join('');
@@ -2091,7 +2095,8 @@ function renderGear(){
  $('gsum').textContent='Regge '+gearMax()+' kg · lancio '+G('rod').cast+' m';
  let h='<div class="chips" style="margin-bottom:4px"><button data-w="s" class="'+(gw==='s'?'on':'')+'">Acqua salata</button><button data-w="d" class="'+(gw==='d'?'on':'')+'">Acqua dolce</button></div>';
  h+=Object.keys(CATN).map(c=>'<div class="glab">'+CATN[c]+'</div><div class="chips">'+GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,gw))).map(it=>'<button data-c="'+c+'" data-i="'+it.id+'" class="'+(save.eq[c]===it.id?'on':'')+'">'+it.n+'</button>').join('')+'</div>').join('');
- h+='<div class="glab">Esca</div><div class="chips">'+Object.keys(BAITS).filter(k=>(nb(k)>0||k===save.bait)&&okW(BAITS[k].wt,gw)).map(k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>').join('')+'</div>';
+ {const eb=Object.keys(BAITS).filter(k=>(nb(k)>0||k===save.bait)&&okW(BAITS[k].wt,gw)),bb=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>';
+ h+='<div class="glab">Esca</div><div class="chips">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([w,n])=>{const l=eb.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===(Lc().water==='s'?'s':'d')));return l.length?'<span class="bgl">'+n+'</span>'+l.map(bb).join(''):''}).join('')+'</div>';}
  h+='<div class="glab">Accessori</div><div class="chips">'+(['guadino','raffio','waders','starlight','frontale','polar','pinza','avvisatore','eco','galle','fionda','nassa'].filter(k=>save.acc[k]).map(k=>'<button class="on" disabled>'+GEAR.acc.find(x=>x.id===k).n+'</button>').join('')+(save.acc.cavetto?'<button data-cav="1" class="'+(save.acc.cavOn?'on':'')+'">Cavetto d\'acciaio '+(save.acc.cavOn?'montato':'smontato')+'</button>':'')+'<button disabled>Pastura: '+save.pastura+'</button>')+'</div>';
  h+='<div class="glab">Profondità esca</div><div class="chips">'+DEPTHS.map((v,i)=>'<button data-d="'+i+'" class="'+(i===save.bd?'on':'')+'">'+(v==='fondo'?'Sul fondo':v+' m')+'</button>').join('')+'</div>';
  if(!ok)h+='<p style="color:#ff9a7a;font-size:15px">La canna o l\'esca montate non sono da '+WN[gw]+': scegline una qui sopra.</p>';
