@@ -34,8 +34,8 @@ html,body{margin:0;height:100%;background:#0b1520;overflow:hidden;font-family:'B
 button{font-family:inherit;color:#fff;cursor:pointer;pointer-events:auto}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
-#lv{position:absolute;left:10px;top:10px;width:50px;height:50px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:conic-gradient(var(--gold) var(--p,0%),rgba(255,255,255,.2) 0);box-shadow:0 2px 8px rgba(0,0,0,.4)}
-#lv span{width:41px;height:41px;border-radius:50%;background:#14263a;display:grid;place-items:center;font-weight:700;font-size:17px;line-height:1}
+#lv{position:fixed;z-index:30;pointer-events:auto;left:10px;top:10px;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:conic-gradient(var(--gold) var(--p,0%),rgba(255,255,255,.2) 0);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#lv span{width:45px;height:45px;border-radius:50%;background:#14263a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:17px;line-height:1;color:#fff}#lv span::before{content:'LIV';font-size:9px;letter-spacing:.08em;color:var(--gold);margin-bottom:2px}
 #cline{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:6px 16px;border-radius:18px;font-size:16px;font-weight:600;white-space:nowrap;max-width:calc(100% - 260px);overflow:hidden;text-overflow:ellipsis}
 #coins{position:absolute;right:10px;top:12px;padding:6px 16px;border-radius:18px;font-size:19px;font-weight:700;color:var(--gold);white-space:nowrap}
 #tools{position:absolute;left:10px;bottom:12px;display:flex;gap:8px}
