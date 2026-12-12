@@ -1,6 +1,6 @@
 // Pesca in Laguna: funziona anche senza internet (in giocatore singolo)
-const CACHE = 'pesca-v30';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './dati1.js', './dati2.js', './dati3.js', './dati4.js', './dati5.js', './dati6.js', './dati7.js', './dati8.js', './dati9.js', './dati10.js', './dati11.js', './dati12.js', './dati13.js', './dati14.js', './dati15.js', './dati16.js'];
+const CACHE = 'pesca-v31';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './dati1.js', './dati2.js', './dati3.js', './dati4.js', './dati5.js', './dati6.js', './dati7.js', './dati8.js', './dati9.js', './dati10.js', './dati11.js', './dati12.js', './dati13.js', './dati14.js', './dati15.js', './dati16.js', './dati17.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
