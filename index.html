@@ -2385,16 +2385,22 @@ function drawLineAndFloat(p){
 /* ===== braccia e canna in prima persona (foto) ===== */
 const ARMD=[{"c": [174.9, 171.8], "d": [-0.904, -0.427], "w": 6.4}, {"c": [409.1, 110.6], "d": [-0.705, -0.709], "w": 5.0}, {"c": [403.9, 107.2], "d": [-0.688, -0.725], "w": 5.0}, {"c": [397.0, 101.3], "d": [-0.682, -0.731], "w": 5.7}, {"c": [562.0, 65.6], "d": [-0.236, -0.972], "w": 4.3}, {"c": [253.0, 215.4], "d": [-0.95, -0.313], "w": 16.4}],ARMTY=[.22,.07,.07,.07,.04,.26];
 const ARMI=[1,2,3,4,5,6].map(i=>img('arms/a'+i+'.png'));
-let armF=0,armP=0,armK=1,armAt=0,strikeAt=-9,castAt=-9,AG=null;
+let armF=0,armP=0,armK=1,armAt=0,strikeAt=-9,castAt=-9,AG=null,crankPh=0,crankV=0,armLT=0,Ts=0,tipS=null;
+/* manovella: le foto 2-3-4 sfumano una nell'altra seguendo la velocità di recupero */
+const crank=()=>{const i=Math.floor(crankPh)%3,f=crankPh-Math.floor(crankPh);return{a:1+i,b:1+(i+1)%3,w:f*f*(3-2*f)}};
 const armOK=()=>ARMI.every(i=>i.ok);
 function armWant(){
  if(G('rod').pole)return 5;
  if(st==='charging')return 4;
  if(st==='flying'&&t-castAt<.28)return 4;
- if(st==='fight'||st==='landing')return reel?1+Math.floor(t*7)%3:2;
+ if(st==='fight'||st==='landing')return 1;
  return 0;
 }
 function armGeo(f,rot){
+ if(f===1){const k=crank(),A=armGeo0(k.a,rot),B=armGeo0(k.b,rot),w=k.w,L=(x,y)=>x+(y-x)*w;return{c:{x:L(A.c.x,B.c.x),y:L(A.c.y,B.c.y)},d:{x:L(A.d.x,B.d.x),y:L(A.d.y,B.d.y)},w:L(A.w,B.w),L:L(A.L,B.L),ox:A.ox,oy:A.oy,wI:A.wI,hI:A.hI,sc:A.sc}}
+ return armGeo0(f,rot);
+}
+function armGeo0(f,rot){
  const hI=H*.66,sc=hI/540,wI=960*sc,ox=W-wI,oy=H-hI,m=ARMD[f],pv={x:W,y:H};
  let c={x:ox+m.c[0]*sc,y:oy+m.c[1]*sc},d={x:m.d[0],y:m.d[1]};
  const cs=Math.cos(rot),sn=Math.sin(rot),r=q=>({x:pv.x+(q.x-pv.x)*cs-(q.y-pv.y)*sn,y:pv.y+(q.x-pv.x)*sn+(q.y-pv.y)*cs});
@@ -2407,19 +2413,23 @@ function armRot(f){
  if(st==='charging')r+=power/100*.22;
  if(st==='flying'&&t-castAt<.28)r-=(t-castAt)/.28*.75;
  const sk=t-strikeAt;if(sk>=0&&sk<.5)r+=.16*Math.sin(sk/.5*Math.PI);
- if(st==='fight'){r-=Math.min(T,100)*.0009;r+=Math.sin(t*41)*.0035*Math.min(T,100)/100}
+ if(st==='fight'||st==='landing'){r-=Ts*.0009;r+=(Math.sin(t*6.3)+.6*Math.sin(t*10.7+1))*.0018*Ts/100}
  return r;
 }
 function armTip(){
+ const dt=Math.max(0,Math.min(.1,t-armLT));armLT=t;
+ crankV+=(((st==='fight'&&reel)?1:0)-crankV)*Math.min(1,dt*7);crankPh=(crankPh+dt*crankV*4.2)%3;
+ Ts+=((st==='fight'?Math.min(T,100):0)-Ts)*Math.min(1,dt*5);
  const w=armWant();if(w!==armF){armP=armF;armF=w;armAt=t}
- armK=Math.min(1,(t-armAt)/.18);const sameSet=(a,b)=>(a>=1&&a<=3)&&(b>=1&&b<=3);if(sameSet(armF,armP))armK=1;
+ armK=Math.min(1,(t-armAt)/.22);
  const g1=armGeo(armF,armRot(armF)),g0=armGeo(armP,armRot(armP)),k=armK;
  const L=(a,b)=>a+(b-a)*k;
  const c={x:L(g0.c.x,g1.c.x),y:L(g0.c.y,g1.c.y)};let d={x:L(g0.d.x,g1.d.x),y:L(g0.d.y,g1.d.y)};const q=Math.hypot(d.x,d.y)||1;d={x:d.x/q,y:d.y/q};
  const len=L(g0.L,g1.L);let x=c.x+d.x*len,y=c.y+d.y*len;
- if(st==='fight'){const dx=fx-x,dy=fy-y,l=Math.hypot(dx,dy)||1,b=Math.min(T,100)*H*.0024;x+=dx/l*b;y+=dy/l*b}
+ if(st==='fight'||st==='landing'){const dx=fx-x,dy=fy-y,l=Math.hypot(dx,dy)||1,b=Ts*H*.0024;x+=dx/l*b;y+=dy/l*b}
+ if(!tipS||st==='charging'||st==='idle')tipS={x,y};else{const q=Math.min(1,dt*14);tipS={x:tipS.x+(x-tipS.x)*q,y:tipS.y+(y-tipS.y)*q}}
  AG={g0,g1,k,c,d,w:L(g0.w,g1.w),len};
- return{x,y};
+ return{x:tipS.x,y:tipS.y};
 }
 function drawArms(p){
  const d0=Math.min(2,window.devicePixelRatio||1);if(rcv.width!==cv.width||rcv.height!==cv.height){rcv.width=cv.width;rcv.height=cv.height}
@@ -2439,7 +2449,8 @@ function drawArms(p){
    g.save();g.strokeStyle='#2a2f35';g.lineWidth=1.3;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(cc.x,cc.y);g.stroke();g.strokeStyle='#d8dde3';g.lineWidth=1.2;g.beginPath();g.ellipse(cc.x,cc.y,r,r*.55,Math.atan2(nn.y,nn.x),0,7);g.stroke();g.restore();return cc});
   g.beginPath();g.moveTo(pts[0].x,pts[0].y);for(const q of pts)g.lineTo(q.x,q.y);g.stroke()}
  /* braccia: dissolvenza tra due pose quando si cambia */
- const draw=(f,rot,al)=>{if(al<=0)return;const G1=armGeo(f,rot);g.save();g.globalAlpha=al;g.translate(W,H);g.rotate(rot);g.translate(-W,-H);g.drawImage(ARMI[f],G1.ox,G1.oy,G1.wI,G1.hI);g.restore()};
+ const draw1=(f,rot,al)=>{if(al<=0)return;const G1=armGeo0(f,rot);g.save();g.globalAlpha=al;g.translate(W,H);g.rotate(rot);g.translate(-W,-H);g.drawImage(ARMI[f],G1.ox,G1.oy,G1.wI,G1.hI);g.restore()};
+ const draw=(f,rot,al)=>{if(f!==1)return draw1(f,rot,al);const k=crank();draw1(k.a,rot,al);draw1(k.b,rot,al*k.w)};
  if(A.k<1)draw(armP,armRot(armP),1-A.k);
  draw(armF,armRot(armF),A.k<1?Math.min(1,A.k*1.6):1);
  const lt={notte:.32,sera:.55,alba:.65,tramonto:.8,mattina:.95,pomeriggio:1}[phNow]??1;
