@@ -1902,7 +1902,7 @@ const CREDITS=[
  ['Pesce serra','NOAA','Pubblico dominio'],
  ['Angusigola','euparkeria','Wikimedia Commons'],
  ['Leccia','Frederick H. Van der Bank, University of Johannesburg','Nessun diritto riservato']
-];for(const k of new Set(Object.values(PICS))){const i=new Image();i.src='fish/'+k+'.png'}
+];for(const k of new Set(Object.values(PICS))){const i=new Image();i.src='fish/'+k+'.png'}for(let i=1;i<=6;i++)img('arms/a'+i+'.png');
 
 let save={xp:0,coins:50,rec:{},bait:'bigattini',loc:'lago',baits:{bigattini:30,mollica:20},own:{rod:['bolo'],reel:['r2'],line:['n18'],hook:['h14','h10']},eq:{rod:'bolo',reel:'r2',line:'n18',hook:'h10'},clock:Date.now(),post:1,bd:2};
 try{const o=JSON.parse(localStorage.getItem('pescaLaguna')||'{}');Object.assign(save,o)}catch(e){}
@@ -2034,6 +2034,7 @@ function pickFish(){
 }
 
 function tip(){
+ if(armOK())return armTip();
  let x=W*.62,y=H*.24;
  if(st==='charging'){x+=power*W*.0012;y-=power*H*.0009}
  if(st==='fight'){const dx=fx-x,dy=fy-y,l=Math.hypot(dx,dy)||1,b=Math.min(T,100)*H*.0016;x+=dx/l*b;y+=dy/l*b}
@@ -2183,7 +2184,7 @@ function doCast(){
  spot={x:wx,y:wy,d:+depthAt(wx,wy).toFixed(1),lx:wx-px};
  baseX=Math.max(W*.08,Math.min(W*.85,W*.45+Math.atan2(wx-px,wy)*W*.6));
  const p=tip();cast={t:0,x0:p.x,y0:p.y,x1:baseX,y1:yAt(dist)};
- st='flying';hud();stateText('Lancio…');SFX.cast();
+ st='flying';castAt=t;hud();stateText('Lancio…');SFX.cast();
 }
 function landed(){
  st='waiting';curMsg=0;fx=cast.x1;fy=cast.y1;ripples.push({x:fx,y:fy,r:2,max:40*(3/dist)**.5+8,a:.8});
@@ -2200,7 +2201,7 @@ function startFight(){
  st='fight';phase='wait';T=25;over=0;slack=0;run=0;sink=0;reel=false;fBot=spot.d;fd0=dist;fDep=layer()===2?spot.d:Math.min(baitDepth(),spot.d);
  $('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;$('tbar').classList.add('on');
  mainBtn('RECUPERA');stateText('Tieni premuto per recuperare, molla se la tensione sale');
- msg('Ferrato!',1.2);vib(80);SFX.strike();
+ msg('Ferrato!',1.2);vib(80);SFX.strike();strikeAt=t;
  if(fish&&!NOJUMP.includes(fish.k)&&FISH[fish.k].sh!=='r'&&fish.kg<=60){jumpT=t+.15;jumpFx=1}else{burst(fx,fy,26,(3/Math.max(3,dist))**.4);SFX.splash(true)}
 }
 function endFight(kind){
@@ -2380,8 +2381,74 @@ function drawLineAndFloat(p){
  if(st==='waiting')label(dist.toFixed(0)+' m · '+(layer()===2?'esca sul fondo':'esca a '+baitDepth()+' m')+' · fondale '+spot.d+' m',fx,fy-s*1.6-10);
  drawTackle(fx,fy,s,st==='waiting'?yAt(dist):null);
 }
+
+/* ===== braccia e canna in prima persona (foto) ===== */
+const ARMD=[{"c": [174.9, 171.8], "d": [-0.904, -0.427], "w": 6.4}, {"c": [409.1, 110.6], "d": [-0.705, -0.709], "w": 5.0}, {"c": [403.9, 107.2], "d": [-0.688, -0.725], "w": 5.0}, {"c": [397.0, 101.3], "d": [-0.682, -0.731], "w": 5.7}, {"c": [562.0, 65.6], "d": [-0.236, -0.972], "w": 4.3}, {"c": [253.0, 215.4], "d": [-0.95, -0.313], "w": 16.4}],ARMTY=[.22,.07,.07,.07,.04,.26];
+const ARMI=[1,2,3,4,5,6].map(i=>img('arms/a'+i+'.png'));
+let armF=0,armP=0,armK=1,armAt=0,strikeAt=-9,castAt=-9,AG=null;
+const armOK=()=>ARMI.every(i=>i.ok);
+function armWant(){
+ if(G('rod').pole)return 5;
+ if(st==='charging')return 4;
+ if(st==='flying'&&t-castAt<.28)return 4;
+ if(st==='fight'||st==='landing')return reel?1+Math.floor(t*7)%3:2;
+ return 0;
+}
+function armGeo(f,rot){
+ const hI=H*.66,sc=hI/540,wI=960*sc,ox=W-wI,oy=H-hI,m=ARMD[f],pv={x:W,y:H};
+ let c={x:ox+m.c[0]*sc,y:oy+m.c[1]*sc},d={x:m.d[0],y:m.d[1]};
+ const cs=Math.cos(rot),sn=Math.sin(rot),r=q=>({x:pv.x+(q.x-pv.x)*cs-(q.y-pv.y)*sn,y:pv.y+(q.x-pv.x)*sn+(q.y-pv.y)*cs});
+ c=r(c);d={x:d.x*cs-d.y*sn,y:d.x*sn+d.y*cs};
+ let L=(c.y-H*ARMTY[f])/Math.max(.2,-d.y);const lx=(c.x-W*.3)/Math.max(.05,-d.x);L=Math.max(H*.25,Math.min(L,lx,H*1.1));
+ return{c,d,w:m.w*sc,L,ox,oy,wI,hI,sc};
+}
+function armRot(f){
+ let r=0;
+ if(st==='charging')r+=power/100*.22;
+ if(st==='flying'&&t-castAt<.28)r-=(t-castAt)/.28*.75;
+ const sk=t-strikeAt;if(sk>=0&&sk<.5)r+=.16*Math.sin(sk/.5*Math.PI);
+ if(st==='fight'){r-=Math.min(T,100)*.0009;r+=Math.sin(t*41)*.0035*Math.min(T,100)/100}
+ return r;
+}
+function armTip(){
+ const w=armWant();if(w!==armF){armP=armF;armF=w;armAt=t}
+ armK=Math.min(1,(t-armAt)/.18);const sameSet=(a,b)=>(a>=1&&a<=3)&&(b>=1&&b<=3);if(sameSet(armF,armP))armK=1;
+ const g1=armGeo(armF,armRot(armF)),g0=armGeo(armP,armRot(armP)),k=armK;
+ const L=(a,b)=>a+(b-a)*k;
+ const c={x:L(g0.c.x,g1.c.x),y:L(g0.c.y,g1.c.y)};let d={x:L(g0.d.x,g1.d.x),y:L(g0.d.y,g1.d.y)};const q=Math.hypot(d.x,d.y)||1;d={x:d.x/q,y:d.y/q};
+ const len=L(g0.L,g1.L);let x=c.x+d.x*len,y=c.y+d.y*len;
+ if(st==='fight'){const dx=fx-x,dy=fy-y,l=Math.hypot(dx,dy)||1,b=Math.min(T,100)*H*.0024;x+=dx/l*b;y+=dy/l*b}
+ AG={g0,g1,k,c,d,w:L(g0.w,g1.w),len};
+ return{x,y};
+}
+function drawArms(p){
+ const d0=Math.min(2,window.devicePixelRatio||1);if(rcv.width!==cv.width||rcv.height!==cv.height){rcv.width=cv.width;rcv.height=cv.height}
+ const g=rg;g.setTransform(d0,0,0,d0,0,0);g.clearRect(0,0,W,H);
+ const S=H/340,A=AG,PO=!!G('rod').pole;
+ /* fusto della canna, dal punto dove finisce la foto fino alla punta */
+ const c=A.c,cp={x:c.x+A.d.x*A.len*.5,y:c.y+A.d.y*A.len*.5};
+ const at=u=>({x:(1-u)*(1-u)*c.x+2*(1-u)*u*cp.x+u*u*p.x,y:(1-u)*(1-u)*c.y+2*(1-u)*u*cp.y+u*u*p.y});
+ const nrm=u=>{const a=at(Math.max(0,u-.01)),b=at(Math.min(1,u+.01)),q=Math.hypot(b.x-a.x,b.y-a.y)||1;let x=-(b.y-a.y)/q,y=(b.x-a.x)/q;if(y<0){x=-x;y=-y}return{x,y}};
+ const w0=A.w*1.05,w1=Math.max(1.6,PO?2.6*S:1.8*S),N=40;
+ for(let i=0;i<N;i++){const ua=i/N,ub=(i+1)/N,a=at(ua),b=at(ub),w=w0+(w1-w0)*ua,nn=nrm(ua);
+  const gr=g.createLinearGradient(a.x-nn.x*w/2,a.y-nn.y*w/2,a.x+nn.x*w/2,a.y+nn.y*w/2);gr.addColorStop(0,'#5a6068');gr.addColorStop(.35,'#1d2024');gr.addColorStop(1,'#050505');
+  g.strokeStyle=gr;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+ if(!PO){const gu=[.12,.3,.47,.62,.75,.86,.94,1];
+  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=.8;g.beginPath();
+  const pts=gu.map((u,i)=>{const a=at(u),nn=nrm(u),h=(i===gu.length-1?0:(w0*1.6)*(1-u*.8)),r=(i===gu.length-1?1.6:w0*.9*(1-u*.75)+1),cc={x:a.x+nn.x*h,y:a.y+nn.y*h};
+   g.save();g.strokeStyle='#2a2f35';g.lineWidth=1.3;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(cc.x,cc.y);g.stroke();g.strokeStyle='#d8dde3';g.lineWidth=1.2;g.beginPath();g.ellipse(cc.x,cc.y,r,r*.55,Math.atan2(nn.y,nn.x),0,7);g.stroke();g.restore();return cc});
+  g.beginPath();g.moveTo(pts[0].x,pts[0].y);for(const q of pts)g.lineTo(q.x,q.y);g.stroke()}
+ /* braccia: dissolvenza tra due pose quando si cambia */
+ const draw=(f,rot,al)=>{if(al<=0)return;const G1=armGeo(f,rot);g.save();g.globalAlpha=al;g.translate(W,H);g.rotate(rot);g.translate(-W,-H);g.drawImage(ARMI[f],G1.ox,G1.oy,G1.wI,G1.hI);g.restore()};
+ if(A.k<1)draw(armP,armRot(armP),1-A.k);
+ draw(armF,armRot(armF),A.k<1?Math.min(1,A.k*1.6):1);
+ const lt={notte:.32,sera:.55,alba:.65,tramonto:.8,mattina:.95,pomeriggio:1}[phNow]??1;
+ if(lt<1){g.globalCompositeOperation='source-atop';g.fillStyle=phNow==='tramonto'?'rgba(80,40,10,'+(1-lt)+')':'rgba(5,10,25,'+(1-lt)+')';g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
+ cx.drawImage(rcv,0,0,W,H);
+}
 const rcv=document.createElement('canvas'),rg=rcv.getContext('2d');
 function drawRod(p){
+ if(armOK()&&AG)return drawArms(p);
  const d0=Math.min(2,window.devicePixelRatio||1);if(rcv.width!==cv.width||rcv.height!==cv.height){rcv.width=cv.width;rcv.height=cv.height}
  const g=rg;g.setTransform(d0,0,0,d0,0,0);g.clearRect(0,0,W,H);
  const S=H/340,bx=W*.68,by=H*1.06,mx=(bx+p.x)/2,my=(by+p.y)/2,dx=p.x-bx,dy=p.y-by,l=Math.hypot(dx,dy);
