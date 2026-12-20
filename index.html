@@ -542,6 +542,24 @@ const FISH={
 /* stagione (gen..dic) e momento: n notte, a alba/tramonto, d giorno */
 const CEF=[.6,.6,.8,1,1,1,1,1,1,1,.9,.6];
 const SEAS={
+ barbomek:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.0,a:1.2,d:0.9},
+ carpasiam:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.2,a:1.1,d:0.9},
+ pangasius:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.3,a:1.1,d:0.8},
+ pangasio:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.3,a:1.1,d:0.8},
+ barramundi:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.4,a:1.5,d:0.7},
+ testaserp:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.8,a:1.4,d:1.1},
+ arapaima:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.9,a:1.2,d:1},
+ redtail:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.4,a:1.1,d:0.8},
+ pacu:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.9,a:1.1,d:1.1},
+ tilapia:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.5,a:1.1,d:1.3},
+ carango:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.6,a:1.5,d:1},
+ barracuda:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.8,a:1.3,d:1},
+ pescevela:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.2,a:1.2,d:1.2},
+ tonnodente:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.3,a:1.4,d:1.1},
+ sgombroreale:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.4,a:1.4,d:1.1},
+ cerniacor:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.6,a:1.2,d:1},
+ lutjano:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1.3,a:1.3,d:0.8},
+ queenfish:{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:0.4,a:1.3,d:1.1},
  go:{m:[.5,.5,.8,1.3,1.4,1.2,1,1,1,.9,.7,.5],n:1.4,a:1.6,d:.5},
  volpina:{m:[.5,.5,.8,1.1,1.2,1,.9,.9,1,1.1,.9,.6],n:.5,a:1,d:1.1},bosega:{m:[.4,.4,.5,.7,1,1.1,1.1,1.1,1.3,1.4,1.2,.6],n:.3,a:1,d:1.3},caustelo:{m:[.4,.4,.5,.8,1.1,1.3,1.4,1.4,1.2,.8,.6,.4],n:.5,a:1,d:1.1},
  branzino:{m:[.6,.6,.8,1,1.1,1.2,1.2,1.2,1.2,1.2,1,.8],n:1.5,a:1.8,d:.5},
@@ -2069,7 +2087,7 @@ const pressFall=d=>weather(new Date(+d+12*36e5))==='pioggia'&&weather(d)!=='piog
 const pressF=d=>pressFall(d)?1.3:1;
 const turbid=d=>Lc().water==='d'&&[12,24,36].some(h=>weather(new Date(+d-h*36e5))==='pioggia');
 const castMax=()=>Math.round(G('rod').cast*(weather(now())==='vento'&&!G('rod').pole?.75:1));
-function fishMult(k,d){const s=SEAS[k],w=weather(d);let m=s.m[d.getMonth()]*s[tod(d)];
+function fishMult(k,d){const s=SEAS[k]||{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1,a:1,d:1},w=weather(d);let m=s.m[d.getMonth()]*s[tod(d)];
  if((w==='vento'||w==='pioggia')&&(k==='branzino'||k==='serra'))m*=1.5;if(w==='sereno'&&k==='orata'&&tod(d)==='d')m*=1.2;return m}
 const fmtH=h=>{h=(h+24)%24;return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*60)).padStart(2,'0')};
 function condLine(){const d=now(),td=tide(d);return d.getDate()+' '+MESI[d.getMonth()]+' · '+fmtH(hrs(d))+' · '+WX[weather(d)]+' '+temp(d)+'°'+(Lc().tide?' · Marea '+(td.up?'↑':'↓')+' '+td.cm+' cm':' · '+Lc().n)}
@@ -2336,7 +2354,8 @@ function showCard(){
  $('rel').onclick=()=>closeCard(0,save.acc.pinza?9:5);
 }
 function closeCard(coins,bonus,aqw){
- mpCatch(fish);tourCatch(fish);chCatch(fish);save.caught[fish.k]=(save.caught[fish.k]||0)+1;
+ for(const fn of [mpCatch,tourCatch,chCatch])try{fn(fish)}catch(e){console.error(e)}
+ save.caught[fish.k]=(save.caught[fish.k]||0)+1;
  {const ar=LOCS[save.loc].area;save.tot++;save.locc[ar]=(save.locc[ar]||0)+1;if(tod(now())==='n')save.nightc++;if(BOATS.includes(ar))save.boatc++;if(fish.kg>save.maxkg)save.maxkg=fish.kg;if(fish.sp.prot&&!coins)save.protRel++}
  if(aqw){save.aq[aqw].push({k:fish.k,kg:+fish.kg.toFixed(2),cm:fish.cm});msg('Messo in acquario',1.4)}
  if(coins)SFX.coin();
@@ -3306,7 +3325,7 @@ $('dclose').addEventListener('click',()=>{cancelAnimationFrame(aqAnim);$('diary'
 function chOf(d){const seed=d.getFullYear()*400+doy(d),m=d.getMonth(),lv=1+Math.floor(save.xp/100);
  const pick=(arr,s)=>arr[Math.floor(seeded(s)*arr.length)%arr.length];
  const okB=k=>Object.values(BAITS).some(b=>(b.lv||1)<=lv&&(b.w[k]||0)>=5);
- const act=lk=>{const l=LOCS[lk].fish.filter(k=>SEAS[k].m[m]>=.8&&!FISH[k].prot&&k!=='anguela'&&k!=='alborella'&&okB(k));return l.length?l:['volpina']};
+ const act=lk=>{const l=LOCS[lk].fish.filter(k=>SEAS[k]&&SEAS[k].m[m]>=.8&&!FISH[k].prot&&k!=='anguela'&&k!=='alborella'&&okB(k));return l.length?l:['volpina']};
  const big=k=>FISH[k].kg[1]>=6;
  const mk=(lk,s)=>{const k=pick(act(lk),s);const n=big(k)?1:2+Math.floor(seeded(s+3)*2);return{t:'sp',k,n,loc:lk,txt:'Prendi '+n+' '+(n>1?'esemplari di ':'')+FISH[k].n+' ('+LOCS[lk].n+')',r:30}};
  const un=Object.keys(LOCS).filter(k=>LOCS[k].lv<=lv&&LOCS[k].area===k).sort((a,b)=>LOCS[a].lv-LOCS[b].lv);
