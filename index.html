@@ -72,7 +72,7 @@ body:has(#menu.on) .ui,body:has(#menu.on) #main{opacity:0;pointer-events:none!im
 .ov{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.4);pointer-events:auto}
 .ov.on{display:grid}
 #start{z-index:40;background:radial-gradient(ellipse at center,rgba(8,20,32,.94),rgba(4,10,18,.98))}
-body:has(#locp.on) #menu .mm,body:has(#locp.on) #menu .mtop,body:has(#start.on) #menu .mm,body:has(#start.on) #menu .mtop{visibility:hidden}
+body:has(#locp.on) #menu .mm,body:has(#locp.on) #menu .mtop,body:has(#wftp.on) #menu .mm,body:has(#wftp.on) #menu .mtop,body:has(#start.on) #menu .mm,body:has(#start.on) #menu .mtop{visibility:hidden}
 #start .sg{grid-template-columns:1fr 1fr}#start #s-single{grid-column:1/-1}#sstat{margin:6px 0 12px;font-size:16px;opacity:.85}
 #mp{z-index:35;background:rgba(4,10,18,.75)}#mp .panel{width:min(720px,96vw);max-height:94vh;display:flex;flex-direction:column;padding:12px 16px}
 #mpb{overflow-y:auto;flex:1;padding-top:6px}#mpnet{font-size:14px;opacity:.8;margin-left:auto;margin-right:10px}
@@ -132,6 +132,10 @@ body:has(#locp.on) #menu .mm,body:has(#locp.on) #menu .mtop,body:has(#start.on) 
 #minfo{color:var(--gold);font-weight:600;font-size:16px}
 #menu{background:radial-gradient(ellipse at center,rgba(6,14,24,.35),rgba(6,14,24,.8))}
 #locp{background:rgba(6,14,24,.96)}
+#wftp{background:rgba(6,14,24,.97)}
+#wftp .mm{max-height:96vh;overflow-y:auto;padding:6px 4px;width:min(620px,96vw)}
+#wftp h1{font-size:28px!important;margin:4px 0 6px!important}
+#wftp .mcard{text-align:left}
 #locp .mm{max-height:96vh;overflow-y:auto;padding:6px 4px}#locp h1{font-size:28px!important;margin:4px 0 6px!important}#loclist .mbtn{min-height:54px;padding:6px 10px}
 .mm{width:min(660px,94vw);text-align:center}
 .mm h1{margin:0;font-size:clamp(34px,9vh,52px);line-height:1.05;text-shadow:0 3px 14px rgba(0,0,0,.6)}
@@ -216,6 +220,7 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
     <button class="mbtn" id="m-diary">Diario<small>Specie, record, acquari</small></button>
     <button class="mbtn" id="m-ch">Sfide del giorno<small>Obiettivi con premi</small></button>
     <button class="mbtn" id="m-rank">Classifiche<small>Regionali, nazionali, europee, mondiali</small></button>
+    <button class="mbtn" id="m-wft">World Fishing Tour<small>Slam, Masters, Finals e classifica mondiale</small></button>
     <button class="mbtn" id="m-news">Giornale della pesca<small>Articoli sulle tue gare</small></button>
     <button class="mbtn" id="m-club">Club e carriera<small id="m-clubs">Gare, iscrizioni e contratti</small></button>
   </div>
@@ -315,6 +320,11 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
   <textarea id="sin" placeholder="Incolla qui il codice"></textarea>
   <div id="smsg" style="color:var(--gold);min-height:22px;margin-top:4px"></div>
   <div class="row"><button class="btn" id="sload">Carica</button><button class="btn pri" id="sclose2">Chiudi</button></div>
+</div></div>
+<div id="wftp" class="ov"><div class="mm">
+  <h1 style="font-size:32px;margin-bottom:12px">🌍 World Fishing Tour</h1>
+  <div id="wftl"></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="wftback">↩ Menu</button></div>
 </div></div>
 <div id="locp" class="ov"><div class="mm">
   <h1 id="loct" style="font-size:36px;margin-bottom:12px">Dove vuoi pescare?</h1>
@@ -2355,7 +2365,13 @@ function layer(){const b=baitDepth();if(b>=spot.d-.4)return 2;if(b<=1.2)return 0
 /* tempo, meteo e marea */
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const TEMP=[4,5,9,13,18,22,24,24,20,15,9,5];
-const now=()=>new Date(save.clock);
+const TZA={"bkklago":6,"chaoph":6,"ping":6,"kok":6,"samui":6,"samuib":6,"phuket":6,"phuketb":6,"simib":6,"jbondb":6,"rayab":6,"lpmek":6,"namkhan":6,"kuangsi":6,"vangv":6,"vient":6,"hanoi":6,"fiumros":6,"saigon":6,"delta":6,"halongb":6,"tamigi":-1,"trent":-1,"comm":-1,"innis":-1,"cavan":-1,"sorraia":-1,"madeirab":-1,"gcan":-1,"gcanb":-1,"azzorb":-2,"creta":1,"cretab":1,"saimaa":1,"trakai":1,"sabass":1,"aqaba":2,"aqabab":2,"cancunb":-6,"playa":-6,"playab":-6,"tulum":-6,"chetu":-6,"icemi":-6,"okee":-6,"spflat":-7,"spb":-7,"cayeb":-7,"chapala":-7,"fox":-7,"cabob":-8,"konab":-11,"cairnsb":9};
+/* fuso orario rispetto all'Italia (ore): all'estero l'orologio del gioco segna l'ora locale */
+const ZONE={"Italia":{"Veneto":["brian","bianco","mondo","spgu","parad","sottom","sabbioni","jesolo","eraclea","caorle","bibione","cnr","cuori","giudecca","scroce","tramb","sile","zattere","alleghe","garda","lago","mincio"],"Trentino-Alto Adige":["noce","verm","sarca","corn","nemb","cism","resia"],"Friuli-Venezia Giulia":["trieste","isonzo","tagl","barcis","marano","grado","gradob","maranob","triesteb"],"Lombardia":["como","iseo","magg","idro","garl","po","ticino","adda","oglio","mant","canlo","iseob","maggb","gardab","fissero","mallero"],"Piemonte":["orta","maggp","viver","potor","sesia","tanaro","maggpb"],"Valle d'Aosta":["dora","vdalaghi"],"Liguria":["genova","cinque","ponente","ligb","genb","cinqb","ponb"],"Emilia-Romagna":["cer","reno","suvia","comac","cesen","rimin","riminb"],"Toscana":["arno","elsa","borgh","solano","bilan","livo","livb","viar","viarb","arge","argeb"],"Umbria":["tevere","trasi","corba","topino","timia","trevi","pietraf"],"Marche":["metauro","villo","esino","ancona","anconab","sbt","sbtb"],"Lazio":["bolsena","braccia","teverer","salto","turano","fibreno","canter","aniene","anzio","anziob","gaeta","gaetab","civita"],"Abruzzo":["campot","scanno","aterno","sangro","vmulin","teater","pescar","trabo","pescab","vastob"],"Molise":["guardi","bifer","voltu","termol","termob"],"Campania":["matese","voltuc","sele","napoli","salern","caprib"],"Puglia":["lesina","varano","vieste","bari","taran","otran","salenb"],"Basilicata":["montic","pertus","sgiul","marat","maratb"],"Calabria":["arvo","cecita","crati","tropea","reggio","strettb"],"Sicilia":["pozzi","piana","palerm","ortig","sanvit","eolieb"],"Sardegna":["omodeo","coghin","cabras","caglia","alghe","maddb","villab"]},"Europa":{"🇬🇧 Regno Unito":["tamigi","trent","comm"],"🇮🇪 Irlanda":["innis","cavan"],"🇫🇷 Francia":["madine","frmedb"],"🇪🇸 Spagna":["barce","barceb","ebro","forment","formb","ibiza","ibizab","gcan","gcanb"],"🇵🇹 Portogallo":["sorraia","madeirab","azzorb"],"🇬🇷 Grecia":["creta","cretab"],"🇸🇪 Svezia":["iceswe"],"🇫🇮 Finlandia":["saimaa"],"🇱🇹 Lituania":["trakai"],"🇨🇿 Repubblica Ceca":["moldava"],"🇸🇰 Slovacchia":["vah"],"🇭🇺 Ungheria":["balaton","carpeu"],"🇭🇷 Croazia":["drava"],"🇧🇦 Bosnia":["modrac","una"],"🇲🇪 Montenegro":["cattarob"]},"Mondo":{"🇹🇭 Thailandia":["bkklago","chaoph","ping","kok","samui","samuib","phuket","phuketb","simib","jbondb","rayab"],"🇱🇦 Laos":["lpmek","namkhan","kuangsi","vangv","vient"],"🇻🇳 Vietnam":["hanoi","fiumros","saigon","delta","halongb"],"🇯🇴 Giordania":["aqaba","aqabab"],"🇲🇽 Messico":["cancunb","playa","playab","tulum","chetu","cabob","chapala"],"🇧🇿 Belize":["spflat","spb","cayeb"],"🇺🇸 Stati Uniti":["fox","icemi","okee","konab"],"🇿🇦 Sudafrica":["sabass"],"🇦🇺 Australia":["cairnsb"]}};
+const venueC=a=>{for(const zz in ZONE)for(const g in ZONE[zz])if(ZONE[zz][g].includes(a))return g.replace(/^[\u{1F1E6}-\u{1F1FF}]{2} /u,'');return'Italia'};
+const tzOf=a=>TZA[a]||0;
+const tzHere=()=>{try{return tzOf(LOCS[save.loc].area)}catch(e){return 0}};
+const now=()=>new Date(save.clock+tzHere()*36e5);
 const GEO={lago:[45.49,12.24],zattere:[45.429,12.326],giudecca:[45.425,12.33],garda:[45.44,10.69],alleghe:[46.41,12.02],brian:[45.64,12.72],cuori:[45.14,12.08],bianco:[45.05,12.0],fissero:[45.07,11.13],mincio:[45.43,10.69],mondo:[45.67,11.93],spgu:[45.61,11.67],parad:[45.50,10.75],sottom:[45.20,12.30],sabbioni:[45.44,12.42],jesolo:[45.49,12.64],eraclea:[45.55,12.76],caorle:[45.60,12.88],bibione:[45.63,13.05],cnr:[45.31,12.51],scroce:[46.12,12.33],tramb:[45.44,11.71],sile:[45.66,12.25],noce:[46.33,10.95],verm:[46.30,10.69],sarca:[45.92,10.89],corn:[46.22,10.72],nemb:[46.10,10.92],cism:[46.17,11.82],resia:[46.80,10.53],trieste:[45.65,13.76],isonzo:[45.94,13.62],tagl:[46.11,12.90],barcis:[46.19,12.56],marano:[45.76,13.17],grado:[45.68,13.39],gradob:[45.66,13.40],maranob:[45.74,13.15],triesteb:[45.65,13.73],como:[45.81,9.08],iseo:[45.66,10.05],magg:[45.99,8.74],idro:[45.77,10.52],garl:[45.60,10.55],po:[45.13,10.02],ticino:[45.18,9.15],adda:[45.31,9.50],oglio:[45.25,10.3],mant:[45.16,10.79],canlo:[45.40,9.10],iseob:[45.70,10.08],maggb:[45.95,8.65],gardab:[45.62,10.6],orta:[45.80,8.40],maggp:[45.88,8.53],viver:[45.42,8.04],potor:[45.06,7.69],sesia:[45.82,8.26],tanaro:[44.70,8.03],dora:[45.65,7.55],vdalaghi:[45.93,7.63],genova:[44.40,8.93],cinque:[44.12,9.70],ponente:[43.95,8.0],ligb:[44.30,9.21],genb:[44.40,8.95],cinqb:[44.10,9.75],ponb:[44.0,8.2],arno:[43.70,10.74],elsa:[43.62,10.93],borgh:[43.86,10.82],solano:[43.75,11.73],bilan:[43.98,11.27],livo:[43.53,10.30],livb:[43.55,10.27],viar:[43.86,10.24],viarb:[43.86,10.20],arge:[42.40,11.12],argeb:[42.38,11.08],tevere:[43.31,12.33],trasi:[43.18,12.14],corba:[42.71,12.24],topino:[43.00,12.58],timia:[42.95,12.60],trevi:[42.88,12.73],metauro:[43.69,12.81],villo:[43.30,12.86],esino:[43.38,12.97],ancona:[43.60,13.55],anconab:[43.62,13.58],sbt:[42.95,13.89],sbtb:[42.96,13.92],maggpb:[45.88,8.54],bolsena:[42.60,11.93],braccia:[42.12,12.23],teverer:[41.96,12.50],salto:[42.25,13.05],turano:[42.20,12.95],fibreno:[41.70,13.65],canter:[41.76,13.24],aniene:[42.02,12.92],anzio:[41.45,12.62],anziob:[40.90,12.96],gaeta:[41.21,13.57],gaetab:[41.20,13.58],civita:[42.09,11.79],campot:[42.53,13.37],scanno:[41.92,13.87],aterno:[42.20,13.62],sangro:[42.07,14.40],vmulin:[42.72,13.69],teater:[42.33,14.12],pescar:[42.47,14.22],trabo:[42.28,14.47],pescab:[42.49,14.30],vastob:[42.12,14.75],guardi:[41.80,14.80],bifer:[41.74,14.66],voltu:[41.62,14.12],termol:[42.00,15.00],termob:[42.10,15.30],cer:[44.62,11.55],reno:[44.55,11.40],suvia:[44.12,11.04],comac:[44.63,12.15],cesen:[44.20,12.40],rimin:[44.08,12.58],riminb:[44.12,12.65],matese:[41.41,14.40],voltuc:[41.10,14.21],sele:[40.50,15.05],napoli:[40.81,14.21],salern:[40.67,14.75],caprib:[40.56,14.25],lesina:[41.88,15.40],varano:[41.88,15.75],vieste:[41.88,16.18],bari:[41.13,16.87],taran:[40.49,17.27],otran:[40.15,18.49],salenb:[39.80,18.37],pozzi:[37.65,14.62],piana:[37.98,13.30],palerm:[38.15,13.37],ortig:[37.06,15.29],sanvit:[38.17,12.73],eolieb:[38.60,15.00],montic:[40.93,15.60],pertus:[40.28,15.97],sgiul:[40.60,16.52],marat:[39.97,15.71],maratb:[39.95,15.65],arvo:[39.24,16.52],cecita:[39.39,16.53],crati:[39.70,16.40],tropea:[38.68,15.89],reggio:[38.11,15.64],strettb:[38.25,15.71],omodeo:[40.12,8.92],coghin:[40.80,8.95],cabras:[39.94,8.53],caglia:[39.20,9.11],alghe:[40.56,8.31],maddb:[41.23,9.42],villab:[39.10,9.52],bkklago:[13.80,100.65],chaoph:[13.74,100.49],ping:[18.78,98.99],kok:[19.92,99.83],samui:[9.50,100.05],samuib:[9.55,100.08],phuket:[7.89,98.29],phuketb:[7.88,98.25],simib:[8.65,97.64],jbondb:[8.27,98.50],rayab:[7.61,98.36],lpmek:[19.89,102.13],namkhan:[19.88,102.15],kuangsi:[19.75,101.99],vangv:[18.93,102.44],vient:[17.96,102.61],hanoi:[21.06,105.82],fiumros:[21.04,105.86],saigon:[10.78,106.71],delta:[10.03,105.78],halongb:[20.91,107.18],tamigi:[51.46,-0.30],barce:[41.38,2.20],barceb:[41.36,2.22],gcan:[27.78,-15.72],gcanb:[27.70,-15.80],forment:[38.67,1.39],formb:[38.70,1.45],ibiza:[38.87,1.21],ibizab:[38.90,1.45],creta:[35.52,24.02],cretab:[35.20,24.10],cancunb:[21.15,-86.75],playa:[20.63,-87.07],playab:[20.55,-87.00],tulum:[20.05,-87.50],chetu:[18.50,-88.29],spflat:[17.92,-87.97],spb:[17.90,-87.93],cayeb:[17.75,-88.03],aqaba:[29.45,34.97],aqabab:[29.40,34.95],innis:[51.90,-8.75],cavan:[54.00,-7.36],saimaa:[61.00,28.30],modrac:[44.50,18.55],sorraia:[38.95,-8.53],vah:[48.20,17.80],trakai:[54.65,24.93],balaton:[46.80,17.50],carpeu:[46.90,19.70],drava:[45.80,17.40],madine:[48.92,5.73],frmedb:[43.30,6.80],moldava:[48.80,14.32],una:[44.82,15.87],cattarob:[42.45,18.70],trent:[52.95,-1.10],comm:[52.40,-1.50],ebro:[41.37,0.30],iceswe:[60.80,15.00],mallero:[46.25,9.85],pietraf:[42.99,12.12],fox:[44.52,-88.01],icemi:[44.70,-85.60],okee:[26.95,-80.80],sabass:[-24.60,28.20],konab:[19.64,-156.00],cabob:[22.88,-109.90],madeirab:[32.70,-16.90],azzorb:[38.50,-28.50],chapala:[20.29,-103.20],cairnsb:[-16.80,145.90]};
 const VENEZIA=['zattere','giudecca'];
 /* posti all'estero: per arrivarci si prende l'aereo, licenza italiana non richiesta */
@@ -2403,7 +2419,7 @@ const castMax=()=>Math.round(G('rod').cast*(weather(now())==='vento'&&!G('rod').
 function fishMult(k,d){const s=SEAS[k]||{m:[1,1,1,1,1,1,1,1,1,1,1,1],n:1,a:1,d:1},w=weather(d);let m=s.m[d.getMonth()]*s[tod(d)];
  if((w==='vento'||w==='pioggia')&&(k==='branzino'||k==='serra'))m*=1.5;if(w==='sereno'&&k==='orata'&&tod(d)==='d')m*=1.2;return m}
 const fmtH=h=>{h=(h+24)%24;return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h%1*60)).padStart(2,'0')};
-function condLine(){const d=now(),td=tide(d);return d.getDate()+' '+MESI[d.getMonth()]+' · '+fmtH(hrs(d))+' · '+WX[weather(d)]+' '+temp(d)+'°'+(Lc().tide?' · Marea '+(td.up?'↑':'↓')+' '+td.cm+' cm':' · '+Lc().n)}
+function condLine(){const d=now(),td=tide(d);return d.getDate()+' '+MESI[d.getMonth()]+' · '+fmtH(hrs(d))+(tzHere()?' ora locale':'')+' · '+WX[weather(d)]+' '+temp(d)+'°'+(Lc().tide?' · Marea '+(td.up?'↑':'↓')+' '+td.cm+' cm':' · '+Lc().n)}
 function dots(a){const n=Math.max(1,Math.min(5,Math.round(a*3.2-.6)));return'●'.repeat(n)+'○'.repeat(5-n)}
 function renderCond(){const d=now(),s=sun(d),td=tide(d),a=activity(d);
  $('ctitle').textContent=Lc().n+' · '+d.getDate()+' '+MESI[d.getMonth()]+' '+d.getFullYear();
@@ -2905,7 +2921,7 @@ const TT={
  tlago:{n:'Trofeo del Laghetto',d:'Gara mensile: peso totale di tutti i pesci',m:'tot',r:[1.5,8],fee:40,pr:[300,160,80],h0:7,h1:11,lv:4,big:'feeder'}
 };
 const NPC=['Toni','Bepi','Nane','Gigio','Marieta'];
-function npcNames(d,t){if(t.champ)return t.champ.npc;const b=d.getFullYear()*400+doy(d)+tId(t).length*5.3,N=(t.rt?34:18)+Math.floor(seeded(b+.7)*15),o=NPC.slice().concat(rivIn(t).filter((r,i)=>seeded(b+i*4.4)<.75).map(r=>r.n)),u=new Set(o);let k=0;
+function npcNames(d,t){if(t.champ)return t.champ.npc;if(t.wft||t.wftq)return wftField(d,t);if(t.intl){const b=d.getFullYear()*7.3+t.id.length;return INTN.map((n,i)=>[n,seeded(b+i*3.1)]).sort((a,c)=>a[1]-c[1]).slice(0,24+Math.floor(seeded(b)*10)).map(x=>x[0])}const b=d.getFullYear()*400+doy(d)+tId(t).length*5.3,N=(t.rt?34:18)+Math.floor(seeded(b+.7)*15),o=NPC.slice().concat(rivIn(t).filter((r,i)=>seeded(b+i*4.4)<.75).map(r=>r.n)),u=new Set(o);let k=0;
  while(o.length<N&&k<400){const n=RK_NOMI[Math.floor(seeded(b+k*3.1)*RK_NOMI.length)]+' '+RK_COGN[Math.floor(seeded(b+k*5.3+.4)*RK_COGN.length)];k++;if(!u.has(n)){u.add(n);o.push(n)}}return o}
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 /* campionati regionali: prove a date fisse, ripetute ogni anno */
@@ -2924,7 +2940,7 @@ const CHAMPS=[{id:'rtl',n:'Campionato Regionale Trota Lago',sub:'Esche naturali 
  {id:'mare',n:'Campionato Regionale Mare · Canna da riva',sub:'Acque marittime del Veneto',m:'tot',sp:['branzino','orata','go','passera','volpina','bosega','caustelo','sgombro','serra','leccia','aguglia','anguela','seppia','sarago','mormora','ombrina','corvina','sogliola','triglia','sugarello','occhiata','palombo','grongo','razza','gallinella','scorfano','palamita','tombarello'],r:[1,6],loc:'zattere',lv:1,h0:7,h1:11,fee:30,pr:[200,120,60],big:'surf',
  npc:['Lenza Chioggiotta','Amo Lagunare','Pescatori del Lido','Surf Club Jesolo','Scogliera di Caorle','Bibione Fishing','Mare Nostro Eraclea'],
  prove:[[3,18,'Diga di Sottomarina','Chioggia (VE)','Comitato provinciale Venezia','sottom'],[4,16,'Diga di Punta Sabbioni','Cavallino-Treporti (VE)','Comitato provinciale Venezia','sabbioni'],[5,13,'Foce del Piave Vecchia','Jesolo (VE)','Comitato provinciale Venezia','jesolo'],[8,12,'Spiaggia e pennelli','Eraclea Mare (VE)','Comitato provinciale Venezia','eraclea'],[9,3,'Scogliera del porto','Caorle (VE)','Comitato provinciale Venezia','caorle'],[9,24,'Spiaggia del Faro','Bibione (VE)','Comitato provinciale Venezia','bibione'],[10,14,'Fondamenta delle Zattere','Venezia','Comitato provinciale Venezia']],final:[500,300,150]}];
-let REGT=[],RT_CAT,RT_CN;
+let REGT=[],RT_CAT,RT_CN,RT_LV,RT_NPC,REGC=false;
 /* campionati generati: regionali (tutte le regioni), italiani, europei, mondiali per ogni tipo di pesca */
 (function(){
  const CAT={colpo:{nassa:1,r:[2,9],big:'roub',h0:8,h1:11,dd:'Pesca al colpo: peso totale di tutti i pesci (serve la nassa)'},
@@ -2962,21 +2978,21 @@ let REGT=[],RT_CAT,RT_CN;
   ['reg','Toscana','trota',[[2,8,'solano'],[3,26,'solano']]],
   ['reg','Toscana','lago',[[4,31,'bilan'],[9,11,'bilan']]],
   ['reg','Toscana','mare',[[3,2,'livo'],[9,18,'livo']]],
-  ['naz','','colpo',[[4,23,'cuori'],[6,18,'canlo'],[8,24,'arno']]],
-  ['naz','','feeder',[[4,30,'bianco'],[6,25,'po'],[9,1,'potor']]],
-  ['naz','','trota',[[4,16,'sarca'],[5,27,'sesia'],[8,12,'tagl']]],
-  ['naz','','lago',[[5,6,'iseo'],[7,5,'orta'],[9,15,'bilan']]],
-  ['naz','','mare',[[4,9,'sottom'],[6,11,'genova'],[9,8,'livo']]],
-  ['eu','','colpo',[[7,15,'arno'],[7,16,'arno']]],
-  ['eu','','feeder',[[6,1,'po'],[6,2,'po']]],
-  ['eu','','trota',[[5,10,'noce'],[5,11,'noce']]],
-  ['eu','','lago',[[8,9,'magg'],[8,10,'magg']]],
-  ['eu','','mare',[[9,22,'cinque'],[9,23,'cinque']]],
-  ['mon','','colpo',[[8,29,'mincio'],[8,30,'mincio']]],
-  ['mon','','feeder',[[9,4,'bianco'],[9,5,'bianco']]],
-  ['mon','','trota',[[6,12,'sesia'],[6,13,'sesia']]],
-  ['mon','','lago',[[9,25,'garda'],[9,26,'garda']]],
-  ['mon','','mare',[[10,14,'genova'],[10,15,'genova']]]];
+  ['naz','','colpo',[[5,13,'cuori'],[6,18,'canlo'],[7,22,'arno']]],
+  ['naz','','feeder',[[5,20,'bianco'],[6,25,'po'],[7,29,'potor']]],
+  ['naz','','trota',[[5,6,'sarca'],[6,4,'sesia'],[7,8,'tagl']]],
+  ['naz','','lago',[[5,27,'iseo'],[6,11,'orta'],[7,15,'bilan']]],
+  ['naz','','mare',[[5,9,'sottom'],[6,1,'genova'],[7,1,'livo']]],
+  ['eu','','colpo',[[8,18,'cavan'],[8,19,'cavan']]],
+  ['eu','','feeder',[[8,11,'vah'],[8,12,'vah']]],
+  ['eu','','trota',[[8,4,'una'],[8,5,'una']]],
+  ['eu','','lago',[[8,25,'trakai'],[8,26,'trakai']]],
+  ['eu','','mare',[[9,2,'frmedb'],[9,3,'frmedb']]],
+  ['mon','','colpo',[[9,23,'modrac'],[9,24,'modrac']]],
+  ['mon','','feeder',[[9,16,'saimaa'],[9,17,'saimaa']]],
+  ['mon','','trota',[[9,9,'moldava'],[9,10,'moldava']]],
+  ['mon','','lago',[[9,30,'balaton'],[9,31,'balaton']]],
+  ['mon','','mare',[[10,6,'cattarob'],[10,7,'cattarob']]]];
  const EU2=['Francia','Inghilterra','Germania','Spagna','Belgio','Paesi Bassi','Ungheria','Croazia','Slovenia','Portogallo','Polonia','Rep. Ceca','Slovacchia','Austria','Svizzera','Irlanda','Galles','Scozia','Danimarca','Svezia','Norvegia','Finlandia','Romania','Bulgaria','Serbia','Grecia','Lettonia','Lituania','Estonia','Ucraina'];
  const MON2=EU2.concat(['Stati Uniti','Canada','Messico','Brasile','Argentina','Cile','Sudafrica','Namibia','Zimbabwe','Giappone','Cina','Corea del Sud','Australia','Nuova Zelanda','Kazakistan','Tunisia','Marocco']);
  const ITX=['Emilia Team','Lazio Pesca','Campania Pesca','Puglia Team','Sicilia Mare','Sardegna Pesca','Marche Team','Umbria Pesca','Abruzzo Team','Calabria Pesca'];
@@ -2986,12 +3002,12 @@ let REGT=[],RT_CAT,RT_CN;
   if(lv==='naz'){const o=NAZT.concat(ITX);Object.keys(CITY).forEach(r=>CITY[r].forEach(c=>o.push('Pesca Club '+c)));return mix(o,34,h)}
   if(lv==='eu')return EU2.slice();if(lv==='mon')return MON2.slice();return teams(reg,h)};
 
- RT_CAT=CAT;RT_CN=CN;
+ RT_CAT=CAT;RT_CN=CN;RT_LV=LV;RT_NPC=npcOf;
  CHAMPS.forEach(C=>{if(!C.lvl&&C.npc.length<20){const ex=teams('Veneto',C.id.length*7.7).filter(n=>!C.npc.includes(n));C.npc=C.npc.concat(ex).slice(0,26)}});
  for(let i=CHAMPS.length-1;i>=0;i--)if(!CHAMPS[i].lvl)CHAMPS.splice(i,1);
  DEF.filter(x=>x[0]!=='reg').forEach(([lv,reg,cat,P])=>{const c=CAT[cat],L=LV[lv],ok=P.filter(p=>AREAS[p[2]]);if(!ok.length)return;
   const sp=c.sp?c.sp.filter(k=>FISH[k]):null;
-  CHAMPS.push({id:lv+'_'+cat+'_'+(reg?reg.slice(0,4).toLowerCase().replace(/\W/g,''):'it'),n:L.t+' '+CN[cat]+(lv==='reg'?' · '+reg:''),sub:lv==='reg'?'Squadre di società della regione':lv==='naz'?'Squadre regionali · si qualificano i migliori delle classifiche regionali':lv==='eu'?'Nazionali europee · sede di quest\'anno: Italia':'Nazionali di tutto il mondo · sede di quest\'anno: Italia',
+  CHAMPS.push({id:lv+'_'+cat+'_'+(reg?reg.slice(0,4).toLowerCase().replace(/\W/g,''):'it'),n:L.t+' '+CN[cat]+(lv==='reg'?' · '+reg:''),sub:lv==='reg'?'Squadre di società della regione':lv==='naz'?'3 prove in 3 regioni · ci vanno i primi 3 di ogni campionato regionale':lv==='eu'?'Nazionali europee · ci vanno i primi 3 del Campionato Italiano · si gareggia in '+venueC(ok[0][2]):'Nazionali di tutto il mondo · ci vanno i primi 3 del Campionato Italiano · si gareggia in '+venueC(ok[0][2]),
    sp,m:'tot',r:[c.r[0]*L.k,c.r[1]*L.k],loc:ok[0][2],lv:L.lv,h0:c.h0,h1:c.h1,fee:L.fee,pr:L.pr,big:c.big,nassa:c.nassa,dd:c.dd,lvl:lv,cat,
    npc:npcOf(lv,reg,cat),prove:ok.map(p=>[p[0],p[1],AREAS[p[2]].n,AREAS[p[2]].sub.split(' · ')[0],lv==='reg'?'Comitato regionale':lv==='naz'?'Federazione italiana':lv==='eu'?'Federazione europea':'Federazione internazionale',p[2]]),final:L.fin})});
 })();
@@ -3002,6 +3018,136 @@ function specialOf(d){const m=d.getMonth(),dd=d.getDate();if(d.getDay()!==5||!(m
   campo:'Piattaforma oceanografica CNR "Acqua Alta"',paese:'circa 15 km al largo del Lido di Venezia',org:'evento speciale'}}
 function champOf(d,only){for(const C of CHAMPS){if(only&&C!==only)continue;for(let i=0;i<C.prove.length;i++){const p=C.prove[i];if(d.getMonth()===p[0]&&d.getDate()===p[1])
  return Object.assign({},C,{id:'champ_'+C.id,loc:p[5]||C.loc,fee:C.fee,pr:C.pr,n:C.n+' · '+(i+1)+'ª prova',d:(C.dd||(C.sp&&C.sp.length===1&&C.sp[0]==='trota'?'Peso totale delle trote in misura':C.sp?'Peso totale dei pesci validi in misura':'Peso totale di tutti i pesci'))+'. Prova '+(i+1)+' di '+C.prove.length+', tutte valide senza scarto: conta il piazzamento di ogni prova',champ:C,prova:i,campo:p[2],paese:p[3],org:p[4]})}}return null}
+
+/* gare internazionali open nei campi di gara famosi (contano per le classifiche europee o mondiali) */
+const INTL=[
+ {id:'i_madine',loc:'madine',mo:8,nth:2,n:'World Carp Classic · Lago di Madine',short:'Carp Classic',cat:'feeder',m:'max',sp:['carpa','specchi','amur'],r:[6,15],h0:6,h1:14,big:'carp',scope:'eu',lv:40,fee:120,pr:[2000,1200,600],d:'Vince la carpa più pesante'},
+ {id:'i_carpeu',loc:'carpeu',mo:4,nth:3,n:'Coppa ungherese della carpa',short:'Carpa Ungheria',cat:'feeder',m:'max',sp:['carpa','specchi','amur'],r:[5,14],h0:6,h1:14,big:'carp',scope:'eu',lv:35,fee:100,pr:[1500,900,450],d:'Vince la carpa più pesante'},
+ {id:'i_ebro',loc:'ebro',mo:3,nth:2,n:'Ebro Catfish Cup · Mequinenza',short:'Siluro Ebro',cat:'lago',m:'max',sp:['siluro'],r:[10,34],h0:7,h1:15,big:'spin',scope:'eu',lv:45,fee:120,pr:[2000,1200,600],d:'Vince il siluro più pesante'},
+ {id:'i_comm',loc:'comm',mo:6,nth:3,n:'Gran finale del match fishing inglese',short:'Match UK',cat:'colpo',m:'tot',nassa:1,r:[3,11],h0:8,h1:13,big:'roub',scope:'eu',lv:30,fee:100,pr:[1800,1000,500],d:'Pesca al colpo dalle pedane: peso totale (serve la nassa)'},
+ {id:'i_trent',loc:'trent',mo:9,nth:1,n:'Trent Feeder Open',short:'Feeder Trent',cat:'feeder',m:'tot',nassa:1,r:[3,11],h0:8,h1:13,big:'feeder',scope:'eu',lv:32,fee:100,pr:[1500,900,450],d:'Pesca a feeder sul fiume: peso totale (serve la nassa)'},
+ {id:'i_innis',loc:'innis',mo:5,nth:1,n:'Coppa internazionale di Inniscarra',short:'Inniscarra',cat:'colpo',m:'tot',nassa:1,r:[3,12],h0:8,h1:13,big:'roub',scope:'eu',lv:28,fee:90,pr:[1400,800,400],d:'Pesca al colpo: peso totale di breme e gardon (serve la nassa)'},
+ {id:'i_sorraia',loc:'sorraia',mo:2,nth:3,n:'Open del Sorraia · Coruche',short:'Open Sorraia',cat:'feeder',m:'tot',nassa:1,r:[3,11],h0:8,h1:13,big:'feeder',scope:'eu',lv:30,fee:90,pr:[1400,800,400],d:'Feeder sul fiume portoghese: peso totale (serve la nassa)'},
+ {id:'i_mallero',loc:'mallero',mo:5,nth:2,n:'Trofeo internazionale della Valtellina',short:'Trota Valtellina',cat:'trota',m:'tot',sp:['fario','marmorata','temolo','salmerino'],r:[1.2,5],h0:8,h1:12,big:'trota',scope:'eu',lv:25,fee:80,pr:[1200,700,350],d:'Peso totale di trote, salmerini e temoli in misura'},
+ {id:'i_iceswe',loc:'iceswe',mo:1,nth:2,n:'Coppa svedese della pesca nel ghiaccio',short:'Ghiaccio Svezia',cat:'lago',m:'tot',sp:['persico','luccio','lucioperca','coregone','bottatrice'],r:[1.5,6],h0:8,h1:13,big:'spin',scope:'eu',lv:45,fee:110,pr:[1800,1000,500],d:'Si pesca nel buco del ghiaccio: peso totale dei predatori'},
+ {id:'i_drava',loc:'drava',mo:8,nth:4,n:'Mondiale Veterani · Fiume Drava',short:'Veterani Drava',cat:'colpo',m:'tot',nassa:1,r:[3,11],h0:8,h1:13,big:'roub',scope:'mon',lv:38,fee:120,pr:[2500,1500,700],d:'Pesca al colpo sul fiume: peso totale (serve la nassa)'},
+ {id:'i_icemi',loc:'icemi',mo:0,nth:4,n:'Festival della pesca nel ghiaccio · Michigan',short:'Ghiaccio USA',cat:'lago',m:'tot',sp:['persico','lucioperca','luccio','coregone','bottatrice'],r:[1.5,6],h0:8,h1:13,big:'spin',scope:'mon',lv:50,fee:130,pr:[2500,1500,700],d:'Si pesca nel buco del ghiaccio: peso totale di persici, walleye e lucci'},
+ {id:'i_fox',loc:'fox',mo:3,nth:4,n:'Walleye Cup · Fox River',short:'Walleye Cup',cat:'lago',m:'tot',sp:['lucioperca'],r:[2,9],h0:7,h1:13,big:'casting',scope:'mon',lv:48,fee:130,pr:[2500,1500,700],d:'Peso totale dei walleye (lucioperca)'},
+ {id:'i_okee',loc:'okee',mo:1,nth:4,n:'Classic del black bass · Okeechobee',short:'Bass Classic',cat:'lago',m:'tot',sp:['bass'],r:[3,11],h0:7,h1:14,big:'casting',scope:'mon',lv:50,fee:150,pr:[3000,1800,900],d:'Peso totale dei black bass'},
+ {id:'i_sabass',loc:'sabass',mo:10,nth:2,n:'Bass Open del Sudafrica',short:'Bass Sudafrica',cat:'lago',m:'tot',sp:['bass'],r:[2.5,10],h0:7,h1:14,big:'casting',scope:'mon',lv:52,fee:140,pr:[2800,1600,800],d:'Peso totale dei black bass'},
+ {id:'i_chapala',loc:'chapala',mo:2,nth:1,n:'Torneo del Lago Chapala',short:'Chapala',cat:'colpo',m:'tot',nassa:1,r:[3,10],h0:8,h1:13,big:'roub',scope:'mon',lv:40,fee:110,pr:[2000,1200,600],d:'Pesca al colpo: peso totale (serve la nassa)'},
+ {id:'i_kona',loc:'konab',mo:7,nth:1,n:'Torneo internazionale del marlin · Kona',short:'Marlin Kona',cat:'mare',m:'max',sp:['marlin','pinnagialla','wahoo','pescevela'],r:[60,240],h0:7,h1:15,big:'bigg',scope:'mon',lv:60,fee:250,pr:[6000,3500,1800],d:'Vince il pesce più pesante tra marlin, tonni, wahoo e pesci vela'},
+ {id:'i_cabo',loc:'cabob',mo:9,nth:3,n:'Torneo del marlin di Cabo San Lucas',short:'Marlin Cabo',cat:'mare',m:'max',sp:['marlin','pinnagialla','wahoo','pescevela','lampuga'],r:[50,220],h0:7,h1:15,big:'bigg',scope:'mon',lv:58,fee:250,pr:[6000,3500,1800],d:'Vince il pesce più pesante tra marlin, tonni, wahoo e pesci vela'},
+ {id:'i_madeira',loc:'madeirab',mo:5,nth:3,n:'Big Game di Madeira',short:'Big game Madeira',cat:'mare',m:'max',sp:['marlin','tonno','pinnagialla'],r:[50,220],h0:7,h1:15,big:'bigg',scope:'eu',lv:55,fee:200,pr:[4000,2400,1200],d:'Vince il pesce più pesante tra marlin e tonni'},
+ {id:'i_azzorre',loc:'azzorb',mo:6,nth:2,n:'Coppa delle Azzorre',short:'Big game Azzorre',cat:'mare',m:'max',sp:['marlin','tonno','pinnagialla'],r:[50,220],h0:7,h1:15,big:'bigg',scope:'eu',lv:55,fee:200,pr:[4000,2400,1200],d:'Vince il pesce più pesante tra marlin e tonni'},
+ {id:'i_cairns',loc:'cairnsb',mo:10,nth:4,n:'Coppa della Barriera · Cairns',short:'Barriera Cairns',cat:'mare',m:'tot',sp:['carango','cerniacor','lutjano','queenfish','sgombroreale'],r:[8,40],h0:7,h1:14,big:'popping',scope:'mon',lv:55,fee:180,pr:[3500,2000,1000],d:'Peso totale di carangidi, cernie, lutiani e sgombri reali'}];
+function nthSat(y,m,n){const d=new Date(y,m,1),o=(6-d.getDay()+7)%7;return 1+o+(n-1)*7}
+function intlOf(d){const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();return INTL.filter(e=>e.mo===m&&nthSat(y,m,e.nth)===dd&&AREAS[e.loc]).map(e=>Object.assign({},e,{intl:1,sp:e.sp?e.sp.filter(k=>FISH[k]):null,campo:AREAS[e.loc].n,paese:venueC(e.loc),org:e.scope==='mon'?'circuito internazionale':'circuito europeo'}))}
+const INTN=['Jack Harris','Tom Bennett','Liam O\'Brien','Seán Murphy','Pierre Laurent','Julien Moreau','Klaus Weber','Jonas Fischer','Pablo García','Javier Ruiz','João Silva','Miguel Costa','Lars Nilsson','Erik Lindqvist','Mika Virtanen','Tomas Novák','Marek Kováč','Zoltán Nagy','Bence Szabó','Ivan Horvat','Luka Kovačević','Adnan Hodžić','Milan Petrović','Jake Miller','Brandon Cole','Tyler Johnson','Carlos Mendoza','Diego Herrera','Kenji Tanaka','Hiroshi Sato','Pieter van Dijk','Sipho Dlamini','Ruan Botha','Mitch Walker','Liam Cooper','Kai Kahananui','Ana Ferreira','Sofia Lindgren','Emma Clarke','Marta Kowalska'];
+/* punti come nel tennis (ATP): per piazzamento = turno raggiunto (1° vincitore, 2° finale, 3°-4° semifinale, 5°-8° quarti, 9°-16° ottavi…) */
+const TPT={m15:[15,8,4,2,1],m25:[25,16,8,3,1],c75:[75,44,22,12,6],c125:[125,64,35,16,8],a250:[250,165,100,50,25,13],a500:[500,330,200,100,50,25],m1000:[1000,650,400,200,100,50,30,10],slam:[2000,1300,800,400,200,100,50,10]};
+const TRN=['vincitore','finale','semifinale','quarti','ottavi','sedicesimi','trentaduesimi','primo turno'];
+const tRound=pos=>pos<=1?0:pos===2?1:pos<=4?2:pos<=8?3:pos<=16?4:pos<=32?5:pos<=64?6:pos<=128?7:9;
+const tPts=(tier,pos)=>pos>0?(TPT[tier][tRound(pos)]||0):0;
+const tTxt=tier=>{const a=TPT[tier];return a.map((v,i)=>v+' '+['al 1°','al 2°','3°–4°','5°–8°','9°–16°','17°–32°','33°–64°','65°–128°'][i]).join(' · ')};
+/* ===== World Fishing Tour: circuito a punti come nel tennis (classifica sugli ultimi 12 mesi) ===== */
+const WLV={slam:{n:'Grande Slam',ic:'🏆',pts:2000,fee:300,pr:[20000,10000,5000],lv:90,rk:32,fld:[0,56,48],h:[7,15]},
+ fin:{n:'Finals',ic:'👑',pts:1500,fee:0,pr:[15000,8000,5000],lv:1,rk:8,fld:[0,8,7],h:[8,14]},
+ m1000:{n:'Masters 1000',ic:'🥇',pts:1000,fee:200,pr:[8000,4000,2000],lv:75,rk:45,fld:[0,60,40],h:[7,14]},
+ t500:{n:'Torneo 500',ic:'🥈',pts:500,fee:150,pr:[4000,2000,1000],lv:60,rk:60,fld:[5,75,32],h:[7,13]},
+ t250:{n:'Torneo 250',ic:'🥉',pts:250,fee:100,pr:[2000,1000,500],lv:45,rk:80,fld:[15,95,28],h:[7,13]},
+ ch:{n:'Challenger',ic:'🎖️',pts:125,fee:60,pr:[800,400,200],lv:30,rk:100,fld:[40,120,24],h:[8,12]},
+ open:{n:'Open',ic:'🎣',pts:25,fee:30,pr:[300,150,80],lv:15,rk:0,fld:[70,120,20],h:[8,12]}};
+/* tipi d'acqua, come le superfici del tennis */
+const WTY={mare:['🌊','Mare'],laguna:['🛶','Laguna'],lago:['🏞️','Lago'],fiume:['🌉','Fiume']};
+const LAGUNE=['zattere','giudecca','marano','maranob','comac','lesina','varano','cabras','taran','tulum','spflat','chetu','sabbioni','jesolo'];
+const wType=a=>{const A=AREAS[a]||{};if(LAGUNE.includes(a))return'laguna';if(A.water==='s')return'mare';return(A.cur||['brian','cuori','bianco','fissero','canlo','cer'].includes(a))?'fiume':'lago'};
+/* calendario: [livello, mese (0=gen), n-esima domenica, luogo, nome, (luogo di riserva, nome di riserva)] — stagioni per tipo d'acqua come nel tennis */
+const WCAL=[
+ /* gennaio–marzo: stagione del mare */
+ ['slam',0,4,'cairnsb','Australian Fishing Open'],['t250',0,2,'phuketb','Phuket Open'],['ch',0,3,'sottom','Challenger di Sottomarina'],['open',0,1,'caorle','Open di Caorle'],
+ ['t250',1,1,'gcanb','Gran Canaria Open'],['t500',1,2,'aqabab','Open di Aqaba'],['t500',1,4,'playab','Open dei Caraibi'],['open',1,3,'trieste','Open di Trieste'],
+ ['t250',2,1,'barceb','Barcellona Open'],['m1000',2,3,'konab','Masters di Hawaii'],['ch',2,4,'livo','Challenger di Livorno'],
+ /* aprile–giugno: stagione della laguna, poi il Venezia Open */
+ ['m1000',3,3,'tulum','Masters di Sian Ka\'an'],['t500',3,1,'marano','Open di Marano'],['t250',3,2,'cabras','Cabras Open'],['ch',3,4,'comac','Challenger di Comacchio'],['open',3,5,'zattere','Open delle Zattere'],
+ ['t500',4,2,'lesina','Open di Lesina'],['t250',4,1,'chetu','Chetumal Open'],['ch',4,3,'maranob','Challenger della Laguna di Marano'],['open',4,4,'varano','Open di Varano'],
+ ['slam',5,2,'giudecca','Venezia Open'],
+ /* giugno–luglio: stagione del lago, poi il Japan Open */
+ ['m1000',5,4,'madine','Masters di Francia'],['t250',5,3,'trakai','Lituania Open'],['ch',5,1,'trasi','Challenger del Trasimeno'],
+ ['slam',6,3,'biwa','Japan Open','balaton','Open dei Laghi'],['t500',6,1,'balaton','Open d\'Ungheria'],['t250',6,2,'cavan','Cavan Open'],['ch',6,4,'bolsena','Challenger di Bolsena'],['open',6,5,'mondo','Open di Mondo Pesca'],
+ /* agosto–settembre: stagione del fiume, poi lo US Open */
+ ['m1000',7,2,'teverer','Internazionali di Roma'],['t500',7,4,'trent','Trofeo d\'Inghilterra'],['t250',7,1,'drava','Croazia Open'],['ch',7,3,'po','Challenger del Po'],['open',7,5,'brian','Open del Brian'],
+ ['slam',8,2,'fox','US Fishing Open'],['t250',8,4,'una','Una Open'],['ch',8,3,'arno','Challenger dell\'Arno'],['open',8,1,'cuori','Open dei Cuori'],
+ /* autunno: tornei misti, poi le Finals sul Po a Torino */
+ ['m1000',9,1,'samuib','Masters di Thailandia'],['t500',9,3,'cabob','Open del Messico'],['t500',9,4,'vah','Open di Slovacchia'],['t250',9,2,'modrac','Bosnia Open'],['ch',9,5,'garl','Challenger del Garda'],
+ ['m1000',10,1,'frmedb','Masters di Costa Azzurra'],['ch',10,2,'ponente','Challenger della Riviera'],['open',10,3,'sile','Open del Sile'],['fin',10,4,'potor','WFT Finals · Torino'],
+ ['open',11,2,'lago','Open del Laghetto'],['ch',11,1,'tramb','Challenger dei Laghi Euganei']];
+const WQP={slam:30,m1000:20,t500:20,t250:12,ch:5};
+const WTIER={slam:'slam',m1000:'m1000',t500:'a500',t250:'a250',ch:'c125',open:'m25'},WFINP=[1500,1000,600,600,200,200,0,0];
+const wPts=(lv,pos)=>lv==='fin'?(WFINP[pos-1]||0):tPts(WTIER[lv],pos);
+/* 120 pescatori professionisti (il primo è il più forte) */
+const PROS=(()=>{const C=[['🇬🇧',['Jack','Tom','Harry','Oliver'],['Harris','Bennett','Walker','Turner']],['🇫🇷',['Pierre','Julien','Hugo','Louis'],['Laurent','Moreau','Girard','Lefèvre']],['🇩🇪',['Klaus','Jonas','Lukas','Felix'],['Weber','Fischer','Becker','Hoffmann']],['🇪🇸',['Pablo','Javier','Diego','Álvaro'],['García','Ruiz','Navarro','Molina']],['🇵🇹',['João','Miguel','Tiago','Rui'],['Silva','Costa','Santos','Ferreira']],['🇺🇸',['Jake','Brandon','Tyler','Cody'],['Miller','Cole','Johnson','Brooks']],['🇯🇵',['Kenji','Hiroshi','Takumi','Ryo'],['Tanaka','Sato','Ito','Watanabe']],['🇦🇺',['Mitch','Liam','Brodie','Hayden'],['Cooper','Wilson','Hughes','Kelly']],['🇭🇺',['Zoltán','Bence','Gábor','Ádám'],['Nagy','Szabó','Tóth','Kiss']],['🇭🇷',['Ivan','Luka','Marko','Ante'],['Horvat','Kovač','Babić','Marić']],['🇸🇪',['Lars','Erik','Nils','Oskar'],['Nilsson','Lindqvist','Berg','Holm']],['🇳🇱',['Pieter','Daan','Bram','Sem'],['van Dijk','de Vries','Bakker','Visser']],['🇿🇦',['Sipho','Ruan','Pieter','Thabo'],['Dlamini','Botha','Venter','Nkosi']],['🇧🇷',['Lucas','Rafael','Bruno','Thiago'],['Souza','Oliveira','Lima','Pereira']],['🇲🇽',['Carlos','Diego','Jorge','Luis'],['Mendoza','Herrera','Ramírez','Torres']],['🇮🇹',['Andrea','Matteo','Davide','Simone'],['Rossi','Colombo','Ferrari','Esposito']],['🇨🇿',['Tomáš','Jakub','Petr','Martin'],['Novák','Dvořák','Černý','Svoboda']],['🇫🇮',['Mika','Juha','Antti','Ville'],['Virtanen','Korhonen','Mäkinen','Laine']],['🇹🇭',['Somchai','Anan','Kittisak','Narong'],['Saetang','Wongsa','Chaiyo','Boonmee']],['🇮🇪',['Seán','Conor','Liam','Cian'],['Murphy','Kelly','Byrne','Walsh']]];
+ const o=[],u=new Set();let i=0;while(o.length<120&&i<5000){const c=C[i%C.length],f=c[1][Math.floor(seeded(i*1.37)*4)],l=c[2][Math.floor(seeded(i*2.71+.5)*4)],n=f+' '+l+' '+c[0];i++;if(!u.has(n)){u.add(n);o.push(n)}}
+ return o.map((x,j)=>[x,j]).sort((a,b)=>seeded(a[1]*5.13+9)-seeded(b[1]*5.13+9)).map(x=>x[0])})();
+const PROSK={};PROS.forEach((n,i)=>PROSK[n]=1.35-i*.006);
+/* ogni professionista ha un tipo d'acqua preferito e uno in cui va peggio */
+const PSPEC={};PROS.forEach((n,i)=>{const T=['mare','laguna','lago','fiume'],a=Math.floor(seeded(i*7.7+3)*4),c=(a+1+Math.floor(seeded(i*4.1+1)*3))%4;PSPEC[n]={fav:T[a],weak:T[c]}});
+const spec=(n,ty)=>{const s=PSPEC[n];return!s?1:s.fav===ty?1.15:s.weak===ty?.88:1};
+function nthSun(y,m,n){const d=new Date(y,m,1),o=(7-d.getDay())%7;const r=1+o+(n-1)*7;return r>new Date(y,m+1,0).getDate()?r-7:r}
+function wftEv(e,y){let [lv,mo,nth,loc,n,l2,n2]=e;if(!AREAS[loc]&&l2){loc=l2;n=n2}const L=WLV[lv],A=AREAS[loc];if(!A)return null;const ty=wType(loc);const dd=nthSun(y,mo,nth),f=A.fish||[];
+ const mid=f.map(k=>FISH[k]).filter(Boolean).map(F=>(F.kg[0]+F.kg[1])/2).sort((a,b)=>a-b),md=mid.length?mid[Math.floor(mid.length/2)]:1,r1=Math.max(2.5,Math.min(150,md*3.5));
+ const boat=(typeof BOATS!=='undefined'&&BOATS.includes(loc));
+ return{id:'w_'+lv+'_'+loc+'_'+mo,wft:1,wl:lv,ty,short:n,n:L.ic+' '+n+' · '+L.n+' · '+WTY[ty][0]+' '+WTY[ty][1],loc,y,mo,dd,m:'tot',sp:null,r:[r1*.25,r1],h0:L.h[0],h1:L.h[1],lv:L.lv,fee:L.fee,pr:L.pr,big:A.water==='s'?(boat?(A.dmax>=100?'bigg':'barca'):'surf'):'feeder',
+  d:'World Fishing Tour · '+L.n+': peso totale di tutti i pesci in misura · '+(lv==='fin'?'gli 8 migliori della classifica mondiale':L.pts+' punti al vincitore'),campo:A.n,paese:venueC(loc),org:'World Fishing Tour'}}
+function wftYear(y){const o=[];WCAL.forEach(e=>{const t=wftEv(e,y);if(t)o.push(t)});return o}
+const WYC={};const wftY=y=>WYC[y]||(WYC[y]=wftYear(y));
+function wftOf(d){const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();const o=wftY(y).filter(t=>t.mo===m&&t.dd===dd).map(t=>Object.assign({},t));
+ /* qualificazioni: il sabato prima, nello stesso campo; i primi 4 entrano nel torneo */
+ const nx=new Date(y,m,dd+1);wftY(nx.getFullYear()).filter(t=>t.mo===nx.getMonth()&&t.dd===nx.getDate()&&WQP[t.wl]).forEach(t=>o.push(Object.assign({},t,{id:'q_'+t.id,wft:0,wftq:1,pid:t.id,n:'Qualificazioni · '+t.n,short:'Qual. '+t.short,h0:8,h1:11,fee:Math.round(t.fee/3),pr:[Math.round(t.pr[2]/4),Math.round(t.pr[2]/6),Math.round(t.pr[2]/8)],lv:Math.max(15,t.lv-10),
+  d:'Qualificazioni del '+t.short+': i primi 4 entrano nel torneo di domani e prendono '+WQP[t.wl]+' punti'})));return o}
+const wDate=t=>new Date(t.y,t.mo,t.dd);
+/* ordine d'arrivo dei professionisti in un torneo (più forti = più spesso davanti) */
+function wftField(d,t){const L=WLV[t.wl],b=d.getFullYear()*400+doy(d)+t.id.length*1.7;
+ if(t.wftq){const lo=Math.min(100,L.fld[1]-10);return PROS.slice(lo,120).concat(PROS.slice(Math.max(0,lo-30),lo)).map((p,i)=>[p,seeded(b+i*2.3)]).sort((x,y)=>x[1]-y[1]).slice(0,24).map(x=>x[0])}
+ if(t.wl==='fin'){if(wftField.dep)return PROS.slice(0,8);wftField.dep=1;try{const R=wftRank(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1),true).filter(x=>x.n!=='Tu');const me=wftMyRank(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));return R.slice(0,me&&me<=8?7:8).map(x=>x.n)}finally{wftField.dep=0}}
+ const [a,z,n]=L.fld;return PROS.slice(a,z).map((p,i)=>[p,seeded(b+i*3.3)]).sort((x,y)=>x[1]-y[1]).slice(0,n).map(x=>x[0])}
+function wftOrder(d,t,names){const b=d.getFullYear()*400+doy(d)+t.id.length*3.3;const ty=t.ty||wType(t.loc);return names.map((n,i)=>[i,(PROSK[n]||1)*spec(n,ty)*(.7+.6*seeded(b+i*2.9))]).sort((a,c)=>c[1]-a[1]).map(x=>x[0])}
+/* classifica mondiale: punti degli ultimi 12 mesi */
+const WRC={};
+function wftRank(d,noMe){const key=dkey(d)+(noMe?'n':'')+'|'+((save.wft||[]).length);if(WRC[key])return WRC[key];
+ const tot={};PROS.forEach(n=>tot[n]=0);const from=+d-365*864e5;
+ [d.getFullYear()-1,d.getFullYear()].forEach(y=>wftY(y).forEach(t=>{const td=wDate(t),end=new Date(t.y,t.mo,t.dd,t.h1);if(+end>+d||+td<=from)return;
+  const names=npcNames(td,t),ord=wftOrder(td,t,names),me=(save.wft||[]).find(r=>r.id===t.id&&r.d===+td);
+  ord.forEach((ni,p)=>{let pos=p+1;if(me&&me.pos&&pos>=me.pos)pos++;tot[names[ni]]=(tot[names[ni]]||0)+wPts(t.wl,pos)});
+  if(me&&!noMe)tot['Tu']=(tot['Tu']||0)+me.pts}));
+ if(!noMe)(save.wft||[]).forEach(r=>{if(r.q&&r.d<=+d&&r.d>from)tot['Tu']=(tot['Tu']||0)+r.pts});
+ const r=Object.entries(tot).map(([n,p])=>({n,p})).sort((a,b)=>b.p-a.p);WRC[key]=r;const ks=Object.keys(WRC);if(ks.length>40)delete WRC[ks[0]];return r}
+function wftMyRank(d){const R=wftRank(d),i=R.findIndex(x=>x.n==='Tu');return i<0||!R[i].p?0:i+1}
+/* migliore posizione nella classifica italiana (tutte le discipline, stagione in corso o precedente) */
+function natBest(){const y=now().getFullYear();let b=0;RK_CATS.forEach(([c])=>[y,y-1].forEach(yy=>{const q=rkPos('naz',c,yy);if(q&&(!b||q<b))b=q}));return b}
+function wildCard(){const y=now().getFullYear();buildREGC();const champ=RK_CATS.some(([c])=>[y,y-1].some(yy=>{try{const q=champPodio('naz',c,yy);return q.best===1}catch(e){return false}}));const nb=natBest();return champ||(nb>0&&nb<=3)}
+function wftOk(t,d){const L=WLV[t.wl],nb=natBest(),wr=wftMyRank(new Date(+d-864e5)),y=t.y||d.getFullYear();
+ if(t.wftq){if(!(nb&&nb<=20)&&!wr)return{ok:false,txt:'Per le qualificazioni devi essere tra i primi 20 della classifica italiana di una disciplina, oppure avere già punti mondiali'+(nb?' (sei '+nb+'° in Italia)':'')+'.'};
+  const P=WLV[t.wl];if(wr&&wr<=P.rk)return{ok:false,txt:'Non servono le qualificazioni: con la tua classifica mondiale ('+wr+'°) entri direttamente nel torneo di domani.'};
+  if((save.wftq||{})[t.pid+'_'+y])return{ok:false,txt:'Ti sei già qualificato per il torneo di domani.'};return{ok:true}}
+ if(t.wl==='fin'){return{ok:wr>0&&wr<=8,txt:'Alle Finals vanno solo gli 8 migliori della classifica mondiale'+(wr?' (tu sei '+wr+'°)':'')+'.'}}
+ if(t.wl==='open')return{ok:nb>0&&nb<=50,txt:'Agli Open si entra con la classifica italiana: devi essere tra i primi 50 in una disciplina'+(nb?' (sei '+nb+'°)':' (non sei ancora in classifica)')+'.'};
+ if((save.wftq||{})[t.id+'_'+y])return{ok:true,how:'dalle qualificazioni'};
+ if(wr&&wr<=L.rk)return{ok:true,how:'con la classifica mondiale'};
+ if(t.wl==='ch'&&wildCard())return{ok:true,how:'con una wild card'};
+ return{ok:false,txt:'Per entrare direttamente devi essere tra i primi '+L.rk+' della classifica mondiale'+(wr?' (sei '+wr+'°)':'')+'. Altrimenti passa dalle qualificazioni, il giorno prima'+(t.wl==='ch'?', oppure ottieni una wild card (campione italiano o tra i primi 3 della classifica italiana)':'')+'.'}}
+function wftRecord(td,t,pos,N,v){if(t.wftq){if(!(v>0&&pos<=4))return' · Qualificazioni: '+(v>0?pos+'°':'nessun pesce')+', non sei entrato nel torneo';const y=td.getFullYear();(save.wftq=save.wftq||{})[t.pid+'_'+y]=1;const p=WQP[t.wl];(save.wft=save.wft||[]).push({id:t.id,d:+td,pos,pts:p,q:1,ty:t.ty});return' · QUALIFICATO! Domani sei nel tabellone del '+t.short.replace('Qual. ','')+' · +'+p+' punti mondiali'}if(!t.wft)return'';const p=v>0?wPts(t.wl,pos):0;(save.wft=save.wft||[]).push({id:t.id,d:+new Date(t.y,t.mo,t.dd),pos:v>0?pos:N,pts:p,ty:t.ty,wl:t.wl});
+ const cut=+td-400*864e5;save.wft=save.wft.filter(r=>r.d>cut);if(t.wl==='slam'&&pos===1&&v>0)(save.titles=save.titles||[]).push(t.short+' '+t.y+': VINCITORE');if(t.wl==='fin'&&pos===1&&v>0)(save.titles=save.titles||[]).push('WFT Finals '+t.y+': CAMPIONE');
+ const r=wftMyRank(new Date(+td+864e5));return' · World Fishing Tour: +'+p+' punti'+(r?' · sei '+r+'° nella classifica mondiale':'')}
+function renderWft(){const d=now(),R=wftRank(d),me=R.findIndex(x=>x.n==='Tu'),y=d.getFullYear();let h='';
+ h+='<div class="mcard"><b>Classifica mondiale (ultimi 12 mesi)</b><p style="font-size:14px">'+R.slice(0,20).map((x,i)=>(i+1)+'. '+(x.n==='Tu'?'<b style="color:var(--gold)">Tu</b>':x.n)+' · '+x.p+' pt').join('<br>')+(me>=20&&R[me].p?'<br>…<br><b style="color:var(--gold)">'+(me+1)+'. Tu · '+R[me].p+' pt</b>':me<0||!R[me]||!R[me].p?'<br>…<br>Tu: non sei ancora in classifica. Comincia dagli Open 🎣':'')+'</p></div>';
+ {const st={};(save.wft||[]).filter(r=>!r.q&&r.ty).forEach(r=>{const s=st[r.ty]||(st[r.ty]={n:0,b:0,p:0});s.n++;s.p+=r.pts;if(!s.b||r.pos<s.b)s.b=r.pos});
+  h+='<div class="mcard"><b>I tuoi risultati per tipo d\'acqua</b><p style="font-size:14px">'+Object.entries(WTY).map(([k,[ic,nm]])=>{const s=st[k];return ic+' '+nm+': '+(s?s.n+' tornei · miglior piazzamento '+s.b+'° · '+s.p+' punti':'nessun torneo')}).join('<br>')+'</p></div>';
+  const nb=natBest(),wr=me>=0&&R[me].p?me+1:0;h+='<div class="mcard"><b>Come si entra</b><p style="font-size:14px">🇮🇹 Classifica italiana: '+(nb?'sei '+nb+'°':'non sei in classifica')+' · 🌍 Classifica mondiale: '+(wr?wr+'°':'nessun punto')+(wildCard()?' · 🎟️ hai diritto a una wild card per i Challenger':'')+'<br>🎣 Open: tra i primi 50 della classifica italiana<br>🎟️ Qualificazioni (il sabato prima): tra i primi 20 italiani o con punti mondiali · i primi 4 entrano nel torneo<br>🎟️ Wild card per i Challenger: campione italiano o tra i primi 3 italiani<br>Ingresso diretto: Challenger primi 100 · 250 primi 80 · 500 primi 60 · Masters primi 45 · Slam primi 32 al mondo</p></div>'}
+ h+='<div class="mcard"><b>Come funziona</b><p style="font-size:14px">'+Object.entries(WLV).map(([k,L])=>L.ic+' <b>'+L.n+'</b>: '+(k==='fin'?'gli 8 migliori del mondo a fine stagione, fino a 1500 punti':L.pts+' punti al vincitore · '+(k==='open'?'con la classifica italiana':'ingresso diretto per i primi '+L.rk+' al mondo')+' · livello '+L.lv)).join('<br>')+'<br>I punti valgono 12 mesi, poi scadono.</p></div>';
+ const ev=wftY(y).concat(wftY(y+1)).filter(t=>+new Date(t.y,t.mo,t.dd,t.h1)>=+d).sort((a,b)=>wDate(a)-wDate(b)).slice(0,12);
+ h+='<div class="mcard"><b>Prossimi tornei</b><p style="font-size:14px">'+ev.map(t=>t.dd+' '+MESI[t.mo]+' · '+t.n+' · '+t.campo+' ('+t.paese+')'+(WQP[t.wl]?' · qualificazioni il giorno prima':'')).join('<br>')+'</p></div>';
+ $('wftl').innerHTML=h}
 const tSel={};
 function buildREGT(){if(REGT.length)return;try{REG}catch(e){return}
  /* tornei regionali: uno per località per ogni categoria adatta, distribuiti nei 12 mesi */
@@ -3013,13 +3159,29 @@ function buildREGT(){if(REGT.length)return;try{REG}catch(e){return}
   const n=E.length,cnt={};E.forEach(([a,cat],j)=>{const m=Math.floor(j*12/n),k=cnt[m]=(cnt[m]||0);cnt[m]++;const c=RT_CAT[cat],sp=c.sp?c.sp.filter(x=>FISH[x]&&(AREAS[a].fish||[]).includes(x)):null;
    REGT.push({id:'rt_'+a+'_'+cat,rt:1,cat,rn,m,k:k+[...rn].length%3,n:'Torneo Regionale '+RT_CN[cat]+' · '+AREAS[a].n,loc:a,lv:1,h0:c.h0,h1:c.h1,fee:25,pr:[250,150,80],m2:'tot',sp:sp&&sp.length?sp:c.sp?c.sp.filter(x=>FISH[x]):null,r:c.r,big:c.big,nassa:c.nassa,d:c.dd+' · vale per la classifica regionale e nazionale',campo:AREAS[a].n,paese:AREAS[a].sub.split(' · ')[0],org:'Comitato regionale '+rn})})});
 }
+
+/* piramide della stagione: campionati regionali in primavera (4 prove in 4 campi della regione) */
+function buildREGC(){if(REGC)return;try{REG}catch(e){return}if(!RT_CAT)return;REGC=true;
+ const has=(f,L)=>L.some(k=>f.includes(k)),CATS=['colpo','feeder','trota','lago','mare'];
+ const wk=[];for(let m=2;m<=4;m++)for(let d=1;d<=31;d++){const D=new Date(2025,m,d);if(D.getMonth()!==m)continue;if(D.getDay()===6||D.getDay()===0)wk.push([m,d])}
+ REG.forEach(([rn,areas])=>{const by={};areas.forEach(a=>{const A=AREAS[a];if(!A)return;const f=A.fish||[];const cs=[];
+   if(A.water==='s')cs.push('mare');else{const cy=['carpa','cavedano','breme','carassio','alborella','tinca','scardola','barbo','gardon'].filter(k=>f.includes(k)).length;
+    if(cy>=3)cs.push('colpo');if(cy>=3&&!(A.cur>.7))cs.push('feeder');if(has(f,['trota','fario','marmorata','salmerino','temolo']))cs.push('trota');if(!A.cur&&has(f,['luccio','bass','persico','lucioperca','siluro']))cs.push('lago')}
+   cs.forEach(c=>(by[c]=by[c]||[]).push(a))});
+  CATS.forEach((cat,ci)=>{const L=by[cat];if(!L||!L.length)return;const c=RT_CAT[cat],V=RT_LV.reg,sp=c.sp?c.sp.filter(k=>FISH[k]):null;
+   const prove=[0,1,2,3].map(j=>{const [m,d]=wk[(j*5+ci+[...rn].length)%wk.length*0+((j*6+ci)%wk.length)],a=L[j%L.length];return[m,d,AREAS[a].n,AREAS[a].sub.split(' · ')[0],'Comitato regionale '+rn,a]}).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+   CHAMPS.push({id:'reg_'+cat+'_'+rn.slice(0,5).toLowerCase().replace(/\W/g,''),n:'Campionato Regionale '+RT_CN[cat]+' · '+rn,sub:'4 prove in primavera · i primi 3 vanno al Campionato Italiano',
+    sp,m:'tot',r:c.r,loc:L[0],lv:V.lv,h0:c.h0,h1:c.h1,fee:V.fee,pr:V.pr,big:c.big,nassa:c.nassa,dd:c.dd,lvl:'reg',cat,reg:rn,npc:RT_NPC('reg',rn,cat),prove,final:V.fin})})})}
+/* chi si è qualificato: podio del campionato di livello inferiore nella stagione in corso */
+function champPodio(lvl,c,y){let best=0,name='';CHAMPS.forEach(C=>{if(C.lvl!==lvl||C.cat!==c)return;const mine=Object.keys(save.champ||{}).some(k=>k.startsWith(C.id+y+'_'));if(!mine)return;const tb=champTable(C,y);if(tb.done<C.prove.length)return;const p=tb.rows.findIndex(r=>r[0]==='Tu')+1;if(p&&(!best||p<best)){best=p;name=C.reg||''}});return{best,name}}
+function regTaken(C,y){return CHAMPS.find(X=>X!==C&&X.lvl==='reg'&&X.cat===C.cat&&Object.keys(save.champ||{}).some(k=>k.startsWith(X.id+y+'_')))}
 function wkDay(y,m,k){const o=[];for(let i=1;i<=new Date(y,m+1,0).getDate();i++){const w=new Date(y,m,i).getDay();if(w===6||w===0)o.push(i)}return o[k%o.length]}
 function regtOf(d){buildREGT();const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();return REGT.filter(e=>e.m===m&&wkDay(y,m,e.k)===dd).map(e=>Object.assign({},e,{m:'tot'}))}
-function tLvl(t){return t.champ?(t.champ.lvl||'reg'):t.rt?'reg':null}
+function tLvl(t){return t.intl?t.scope:t.champ?(t.champ.lvl||'reg'):t.rt?'reg':null}
 const CUP=c=>'<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" style="vertical-align:-.25em"><path fill="'+c+'" d="M6 3h12v3h3v2a5 5 0 0 1-4.6 5A6 6 0 0 1 13 16.9V19h3v2H8v-2h3v-2.1A6 6 0 0 1 7.6 13 5 5 0 0 1 3 8V6h3zm0 5V8H5a3 3 0 0 0 1.2 2.4zM18 8v2.4A3 3 0 0 0 19 8z"/></svg>';
 function tIcon(t){const l=tLvl(t);return l==='reg'?CUP('#cd7f32'):l==='naz'?CUP('#c8ccd2'):l==='eu'?CUP('#f2c230'):l==='mon'?'🌍':''}
 const LVN={reg:'Regionale',naz:'Italiano',eu:'Europeo',mon:'Mondiale'};
-function tourAll(d){const L=CHAMPS.map(C=>champOf(d,C)).filter(Boolean).concat(regtOf(d));const sp=specialOf(d);if(sp)L.push(sp);const w=weeklyOf(d);if(w)L.push(w);return L}
+function tourAll(d){buildREGC();const L=CHAMPS.map(C=>champOf(d,C)).filter(Boolean).concat(wftOf(d)).concat(intlOf(d)).concat(regtOf(d));const sp=specialOf(d);if(sp)L.push(sp);const w=weeklyOf(d);if(w)L.push(w);return L}
 function champTable(C,y){const tot={};C.npc.forEach(n=>tot[n]=0);tot['Tu']=0;const N=C.npc.length+1,nw=now();let done=0;
  C.prove.forEach((p,i)=>{const d=new Date(y,p[0],p[1]),end=new Date(y,p[0],p[1],C.h1);if(nw<end)return;done++;const t=champOf(d,C),me=(save.champ||{})[C.id+y+'_'+i];
   const all=npcScores(d,t).concat(me?[{n:'Tu',v:me.v}]:[]).sort((a,b)=>b.v-a.v);all.forEach((x,j)=>tot[x.n]+=j+1);if(!me)tot['Tu']+=N});
@@ -3035,13 +3197,15 @@ function weeklyOf(d){const dw=d.getDay(),m=d.getMonth(),wk=Math.floor(doy(d)/7);
  else return null;
  const t=TT[id];return Object.assign({id,loc,h0:7,h1:10,fee:20,pr:[150,80,40]},t)}
 const tId=t=>t.champ?t.champ.id:t.id;
-function refP(t){const L=LVL(),e=(save.tperf||{})[tId(t)],sk=(save.tperf||{})[t.m==='max'?'_skm':'_sk'],base=sk?t.r[1]*sk:t.m==='max'?t.r[1]*(1+L*.012):t.r[1]*(1+L*.02);return Math.max(t.r[0],e?Math.max(base*.6,e):base)}
+function refP(t){const cap=t.m==='max'&&t.sp&&t.sp.length?.6*Math.max(...t.sp.map(k=>FISH[k].kg[1])):1e9;return Math.min(cap,refP0(t))}
+function refP0(t){const L=LVL(),e=(save.tperf||{})[tId(t)],sk=(save.tperf||{})[t.m==='max'?'_skm':'_sk'],base=sk?t.r[1]*sk:t.m==='max'?t.r[1]*(1+L*.012):t.r[1]*(1+L*.02);return Math.max(t.r[0],e?Math.max(base*.6,e):base)}
 const NPLAN={};
 function npcPlan(d,t){const key=dkey(d)+'|'+tId(t);if(NPLAN[key])return NPLAN[key];
  const TP=save.tP||(save.tP={});if(!TP[key]){TP[key]=+refP(t).toFixed(2);const ks=Object.keys(TP);if(ks.length>200)delete TP[ks[0]]}
  const P=TP[key],b=d.getFullYear()*400+doy(d)+tId(t).length*3.3,names=npcNames(d,t),N=names.length;
  const fs=names.map((n,i)=>(1.15-Math.pow(i/(N-1),.7))*(.88+.24*seeded(b+i*13.7))).map(x=>Math.max(.06,x));
  const ord=names.map((n,i)=>i).sort((a,c)=>seeded(b+a*2.9)-seeded(b+c*2.9));
+ if(t.wft||t.wftq){const o=wftOrder(d,t,names);o.forEach((ni,p)=>ord[ni]=p)}
  {const rv=names.map((n,i)=>RIV.some(r=>r.n===n)?i:-1).filter(i=>i>=0);rv.forEach((ri,j)=>{const want=Math.min(N-1,j+Math.floor(seeded(b+ri)*3)),cur=ord.indexOf(want);if(cur>=0){const tmp=ord[ri];ord[ri]=want;ord[cur]=tmp}})}
  const SI=secInfo(d,t);
  const plan=names.map((n,i)=>{const fin=Math.max(t.r[0]*.5,P*fs[ord[i]]),nc=5+Math.floor(seeded(b+i*5.1)*10),ev=[];
@@ -3053,7 +3217,7 @@ function npcPlan(d,t){const key=dkey(d)+'|'+tId(t);if(NPLAN[key])return NPLAN[ke
 function npcScores(d,t,f){const pl=npcPlan(d,t);if(f==null||f>=1)return pl.map(x=>({n:x.n,v:x.fin,sec:x.sec}));
  return pl.map(x=>{let v=0;x.ev.forEach(e=>{if(e.t<=f)v=t.m==='max'?Math.max(v,e.w):v+e.w});return{n:x.n,v:+v.toFixed(2),sec:x.sec}})}
 const SECL='ABCDEFGH';
-function secInfo(d,t){const N=npcNames(d,t).length+1,S=t.m==='max'||t.special?1:N<=20?3:N<=40?5:6,b=d.getFullYear()*400+doy(d)+tId(t).length*1.9;return{S,q:Array.from({length:S},(_,i)=>+(.78+.44*seeded(b+i*6.6)).toFixed(2))}}
+function secInfo(d,t){const N=npcNames(d,t).length+1,S=t.m==='max'||t.special||t.wft||t.wftq?1:N<=20?3:N<=40?5:6,b=d.getFullYear()*400+doy(d)+tId(t).length*1.9;return{S,q:Array.from({length:S},(_,i)=>+(.78+.44*seeded(b+i*6.6)).toFixed(2))}}
 /* classifica FIPSAS: prima il piazzamento di settore (penalità), poi il peso */
 function classify(L,S){if(S<=1){const o=L.slice().sort((a,b)=>b.v-a.v);o.forEach((x,i)=>{x.sp=i+1;x.pos=i+1});return o}
  const bySec={};L.forEach(x=>(bySec[x.sec]=bySec[x.sec]||[]).push(x));Object.values(bySec).forEach(A=>{A.sort((a,b)=>b.v-a.v);A.forEach((x,i)=>x.sp=x.v>0?i+1:A.length)});
@@ -3092,7 +3256,7 @@ function tourGear(td,t){if(!t.big)return[];const L=LVL(),b=td.getFullYear()*400+
   pool.sort((a,b)=>a.p-b.p);const top=pool.slice(-4);out.push(top.length?{c,it:top[Math.floor(seeded(b+i*7.3)*top.length)]}:null)});return out}
 function finishTour(td,t){
  save.tour.done=true;{const P=save.tperf||(save.tperf={}),id=tId(t),x=+save.tour.v.toFixed(2);if(x>0){P[id]=P[id]?+(P[id]*.6+x*.4).toFixed(2):x;const sk=t.m==='max'?'_skm':'_sk',r=x/t.r[1];P[sk]=P[sk]?+(P[sk]*.7+r*.3).toFixed(3):+r.toFixed(3)}}
- const v=+save.tour.v.toFixed(2),RA=raceAll(td,t),all=RA.all,meR=all.find(x=>x.n==='Tu'),pos=v>0?meR.pos:all.length;
+ const v=+save.tour.v.toFixed(2),RA=raceAll(td,t),all=RA.all,meR=all.find(x=>x.n==='Tu'),pos=v>0?meR.pos:all.length;const wtx=t.wft||t.wftq?wftRecord(td,t,pos,all.length,v):'';
  const prize=t.pr[pos-1]||0,xp=[50,30,15][pos-1]||5;save.coins+=prize;save.xp+=xp;
  let gw='';if(v>0&&pos<=3){const g=tourGear(td,t)[pos-1];if(g){const it=g.it;if(save.own[g.c].includes(it.id)){save.coins+=it.p;gw=' + '+it.n+' (ce l\'avevi già: ti danno '+it.p+' €)'}else{save.own[g.c].push(it.id);(save.won=save.won||[]).push(it.id);gw=' + in premio: '+it.n}}}
  let cw='';if(t.champ){const C=t.champ,y=td.getFullYear();(save.champ=save.champ||{})[C.id+y+'_'+t.prova]={v,pos};
@@ -3100,7 +3264,7 @@ function finishTour(td,t){
    cw=' · Classifica finale del campionato: '+fp+'°'+(fe?' (premio '+fe+' €)':'')+(fp===1?' · '+({naz:'CAMPIONE ITALIANO!',eu:'CAMPIONE EUROPEO!',mon:'CAMPIONE DEL MONDO!'}[C.lvl]||'CAMPIONE REGIONALE!'):'')}
   else{const tb=champTable(C,y);cw=' · Campionato: sei '+(tb.rows.findIndex(r=>r[0]==='Tu')+1)+'° dopo '+tb.done+' prove'}}
  {const cb=carRace(v>0?pos:0,all.length,prize);if(cb)cw+=' · bonus del club: +'+cb+' €';const rp=rkAdd(t,v>0?pos:0,td.getFullYear());if(rp)cw+=' · +'+rp+' punti in classifica '+RK_CATS.find(c=>c[0]===rkCat(t))[1];else if(!tLvl(t)&&v>0&&pos<=10)cw+=' · i club hanno notato il tuo risultato'}
- {const tm=teamRes(td,t,all,meR);if(tm){cw+=' · '+tm.txt;save.coins+=tm.prize}const rv=rivRes(t,all,meR,v);if(rv)cw+=' · '+rv;newsRace(td,t,pos,all.length,v)}
+ cw+=wtx;{const tm=teamRes(td,t,all,meR);if(tm){cw+=' · '+tm.txt;save.coins+=tm.prize}const rv=rivRes(t,all,meR,v);if(rv)cw+=' · '+rv;newsRace(td,t,pos,all.length,v)}
  store();hud();
  $('trt').textContent=t.n+' · risultati';
  const S=RA.si.S,ms=all.filter(x=>x.sec===meR.sec).sort((a,b)=>a.sp-b.sp);
@@ -3239,21 +3403,21 @@ $('newsc').addEventListener('click',()=>{const v=($('pname')||{}).value;if(v!=nu
 const RK_LV=[['reg','Regionale'],['naz','Nazionale'],['eu','Europea'],['mon','Mondiale']];
 const RK_CATS=[['colpo','Colpo'],['feeder','Feeder'],['trota','Trota'],['lago','Lago'],['mare','Mare']];
 const RK_MAP={colpo:'colpo',colpoB:'colpo',feederR:'feeder',feederI:'feeder',tlago:'feeder',tro:'trota',tro2:'trota',fario:'trota',salm:'trota',rtl:'trota',coreg:'lago',pers:'lago',agon:'lago',carp:'lago',gatto:'lago',tot:'mare',bra:'mare',cef:'mare',sep:'mare',cal:'mare',mare:'mare',calcnr:'mare'};
-const RK_PTS=[25,20,16,13,11,10,9,8,7,6,5,4,3,2,1];
 const rkCat=t=>t.cat||(t.champ&&t.champ.cat)||RK_MAP[t.champ?t.champ.id:t.id]||((AREAS[t.loc]||{}).water==='s'?'mare':'lago');
 const areaReg=a=>{const r=REG.find(r=>r[1].includes(a));return r?r[0]:null};
 /* scope di una gara: per ora tutte italiane; in futuro t.scope='eu'|'mon' per le gare all'estero */
-function rkScopes(t){const lv=t.champ&&t.champ.lvl,r=areaReg(t.loc);if(!t.champ&&!t.rt)return[];if(lv==='eu'||t.scope==='eu')return['eu','mon'];if(lv==='mon'||t.scope==='mon')return['mon'];if(lv==='naz')return['naz'];return r?['reg:'+r,'naz']:[]}
-function rkAdd(t,pos,y){if(!pos)return 0;let p=RK_PTS[pos-1]||0;if(!p)return 0;if(t.champ)p=Math.round(p*({naz:2,eu:2.5,mon:3}[t.champ.lvl]||1.5));const minor=!t.champ&&!t.rt;const R=save.rk||(save.rk={}),Y=R[y]||(R[y]={}),c=rkCat(t);
+function rkScopes(t){const lv=t.champ&&t.champ.lvl,r=areaReg(t.loc);if(!t.champ&&!t.rt&&!t.intl)return[];if(lv==='eu'||t.scope==='eu')return['eu','mon'];if(lv==='mon'||t.scope==='mon')return['mon'];if(lv==='naz')return['naz'];return r?['reg:'+r,'naz']:[]}
+const rkTier=t=>t.champ?({naz:'a250',eu:'a500',mon:'m1000'}[t.champ.lvl]||'c75'):t.intl?(t.scope==='mon'?'a500':'a250'):t.rt?'m25':'m15';
+function rkAdd(t,pos,y){if(!pos)return 0;let p=tPts(rkTier(t),pos);if(!p)return 0;const minor=!t.champ&&!t.rt;const R=save.rk||(save.rk={}),Y=R[y]||(R[y]={}),c=rkCat(t);
  rkScopes(t).forEach(sc=>{const k=sc+'|'+c;Y[k]=(Y[k]||0)+p});if(minor){const k='loc|'+c;Y[k]=(Y[k]||0)+p;return 0}return p}
-const RQ_LOC=40;
+const RQ_LOC=30;
 function rkPts(y,k){return((save.rk||{})[y]||{})[k]||0}
 function rkPos(sc,c,y){const me=rkPts(y,sc+'|'+c);if(!me)return 0;const nw=now(),yy=Math.min(y,nw.getFullYear());return 1+rkNpc(sc,c,yy).filter(r=>r.v>me).length}
-function qual(lv,c){const y=now().getFullYear(),Y=[y,y-1];
- if(lv==='reg'){const v=rkPts(y,'loc|'+c)+rkPts(y-1,'loc|'+c);return{ok:v>=RQ_LOC,txt:'almeno '+RQ_LOC+' punti merito nei tornei locali di '+rkCN(c)+' (non valgono per la classifica; stagione in corso + precedente)',have:v+' punti merito'}}
- if(lv==='naz'){let b=0,br='';REG.forEach(r=>Y.forEach(yy=>{const q=rkPos('reg:'+r[0],c,yy);if(q&&(!b||q<b)){b=q;br=r[0]}}));return{ok:b&&b<=10,txt:'entrare tra i primi 10 di una classifica regionale di '+rkCN(c),have:b?'miglior posto: '+b+'° ('+br+')':'non sei in classifica'}}
- if(lv==='eu'){let b=0;Y.forEach(yy=>{const q=rkPos('naz',c,yy);if(q&&(!b||q<b))b=q});return{ok:b&&b<=10,txt:'entrare tra i primi 10 della classifica nazionale di '+rkCN(c),have:b?'miglior posto: '+b+'°':'non sei in classifica'}}
- let b=0;Y.forEach(yy=>{const q=rkPos('eu',c,yy);if(q&&(!b||q<b))b=q});return{ok:b&&b<=10,txt:'entrare tra i primi 10 della classifica europea di '+rkCN(c),have:b?'miglior posto: '+b+'°':'non sei in classifica'}}
+function qual(lv,c){const y=now().getFullYear();buildREGC();
+ if(lv==='rt'){const v=rkPts(y,'loc|'+c)+rkPts(y-1,'loc|'+c);return{ok:v>=RQ_LOC,txt:'almeno '+RQ_LOC+' punti merito nei tornei locali di '+rkCN(c)+' (stagione in corso + precedente)',have:v+' punti merito'}}
+ if(lv==='reg')return{ok:true,txt:'aperti a tutti, in primavera (una sola regione per disciplina)',have:''};
+ if(lv==='naz'){const q=champPodio('reg',c,y);return{ok:q.best>0&&q.best<=3,txt:'arrivare tra i primi 3 di un Campionato Regionale di '+rkCN(c)+' di quest\'anno',have:q.best?'regionale '+q.name+': '+q.best+'°':'nessun regionale completato'}}
+ const q=champPodio('naz',c,y);return{ok:q.best>0&&q.best<=3,txt:'arrivare tra i primi 3 del Campionato Italiano di '+rkCN(c)+' di quest\'anno (entri in Nazionale)',have:q.best?'Campionato Italiano: '+q.best+'°':'Campionato Italiano non completato'}}
 const rkCN=c=>RK_CATS.find(x=>x[0]===c)[1].toLowerCase();
 const RK_NOMI=['Marco','Luca','Andrea','Davide','Stefano','Paolo','Giorgio','Matteo','Simone','Alberto','Roberto','Fabio','Michele','Nicola','Daniele','Enrico','Franco','Sergio','Massimo','Claudio','Giulia','Sara','Elena','Chiara','Anna','Martina','Valentina','Federica'];
 const RK_COGN=['Rossi','Bianchi','Ferrari','Zanon','Furlan','Visentin','Bortolin','Tonin','Pavan','Marchetto','Colombo','Gallo','Conti','Moretti','Lombardi','Barbieri','Fontana','Santoro','Mariani','Rinaldi','Caruso','Ferri','Greco','Bruno','Galli','Costa','Giordano','Rizzo','De Luca','Martini','Pellegrini','Dal Bello','Benetton','Zago','Peruzzi','Agostini'];
@@ -3261,7 +3425,7 @@ const RK_PROV={'Veneto':['VE','PD','TV','VR','VI','RO','BL'],'Trentino':['TN','B
 const RK_EU=[['🇫🇷','Francia',['Julien Moreau','Nicolas Petit','Thomas Lefèvre','Camille Roux','Antoine Girard']],['🇩🇪','Germania',['Jonas Weber','Lukas Becker','Felix Wagner','Anna Schulz','Tobias Koch']],['🇬🇧','Inghilterra',['James Walker','Oliver Hughes','Harry Wood','Emily Clarke','Jack Turner']],['🇪🇸','Spagna',['Javier Ruiz','Pablo Navarro','Sergio Molina','Lucía Ortega','Diego Castro']],['🇧🇪','Belgio',['Pieter Claes','Wout Peeters','Lars Maes']],['🇳🇱','Paesi Bassi',['Daan de Vries','Sven Bakker','Ruben Visser']],['🇭🇺','Ungheria',['Gábor Nagy','Péter Kovács','Zoltán Tóth']],['🇭🇷','Croazia',['Ivan Horvat','Marko Babić','Luka Kovačević']],['🇸🇮','Slovenia',['Jure Novak','Matej Kranjc']],['🇵🇹','Portogallo',['João Silva','Rui Ferreira','Tiago Santos']],['🇵🇱','Polonia',['Piotr Nowak','Kamil Wiśniewski']],['🇨🇿','Rep. Ceca',['Jakub Dvořák','Tomáš Černý']]];
 const RK_WO=[['🇺🇸','Stati Uniti',['Ryan Miller','Tyler Brooks','Cody Hayes','Jake Morgan']],['🇧🇷','Brasile',['Rafael Souza','Lucas Oliveira','Bruno Lima']],['🇯🇵','Giappone',['Kenji Sato','Takumi Ito','Haruto Suzuki']],['🇿🇦','Sudafrica',['Pieter van Wyk','Thabo Nkosi','Johan Botha']],['🇦🇺','Australia',['Liam Cooper','Mitch Evans','Kyle Bennett']],['🇨🇦','Canada',['Ethan Tremblay','Noah Roy']],['🇦🇷','Argentina',['Martín Gómez','Facundo Díaz']],['🇳🇿','Nuova Zelanda',['Sam Wilson','Ben Taylor']]];
 function rkNpc(sc,c,y){const hs=[...(sc+c)].reduce((a,ch)=>a+ch.charCodeAt(0),0),b=y*1000+hs*7.1,nw=now(),fr=y<nw.getFullYear()?1:y>nw.getFullYear()?0:Math.min(1,doy(nw)/365);
- const lv=sc.startsWith('reg:')?'reg':sc,N={reg:150,naz:400,eu:250,mon:400}[lv],B={reg:230,naz:390,eu:520,mon:650}[lv],out=[],used=new Set();
+ const lv=sc.startsWith('reg:')?'reg':sc,N={reg:150,naz:400,eu:250,mon:400}[lv],B={reg:220,naz:700,eu:1200,mon:2400}[lv],out=[],used=new Set();
  const itName=i=>{let n,k=0;do{n=RK_NOMI[Math.floor(seeded(b+i*3.3+k)*RK_NOMI.length)]+' '+RK_COGN[Math.floor(seeded(b+i*5.7+k*1.9)*RK_COGN.length)];k++}while(used.has(n)&&k<30);if(used.has(n))n+=' '+String.fromCharCode(65+i%26)+'.';used.add(n);return n};
  for(let i=0;i<N;i++){let n,sub;
   if(lv==='reg'){const r=sc.slice(4),pv=RK_PROV[r]||['IT'];n=itName(i);sub=pv[Math.floor(seeded(b+i*2.1)*pv.length)]}
@@ -3282,12 +3446,13 @@ function renderRank(){const nw=now(),y=rkY||nw.getFullYear();if(!rkR)rkR=areaReg
  const nTot=rows.length;
  const tit=(rkL==='reg'?'Classifica regionale '+rkR:rkL==='naz'?'Classifica nazionale · Italia':rkL==='eu'?'Classifica europea':'Classifica mondiale')+' · '+RK_CATS.find(c=>c[0]===rkC)[1]+' · stagione '+y+' · '+nTot+' pescatori';
  h+='<div class="dsum">'+tit+(y===nw.getFullYear()?' · aggiornata al '+nw.getDate()+' '+MESI[nw.getMonth()]:' · finale')+'</div>';
- h+='<div class="mcard"><b>Accesso ai campionati di '+rkCN(rkC)+'</b><p style="font-size:14px">🎣 Gare locali: aperte a tutti'+[['reg','Campionati regionali'],['naz','Campionati italiani'],['eu','Campionati europei'],['mon','Campionati mondiali']].map(([l,n])=>{const q=qual(l,rkC);return'<br>'+(q.ok?'✅ ':'🔒 ')+'<span style="font-weight:700">'+n+'</span>: '+q.txt+' · <span style="color:'+(q.ok?'#7ee08a':'var(--gold)')+'">'+(q.ok?'qualificato':q.have)+'</span>'}).join('')+'</p></div>';
+ h+='<div class="mcard"><b>Accesso ai campionati di '+rkCN(rkC)+'</b><p style="font-size:14px">🎣 Gare locali: aperte a tutti'+[['rt','Tornei regionali'],['reg','Campionati regionali'],['naz','Campionato Italiano'],['eu','Campionato Europeo'],['mon','Campionato del Mondo']].map(([l,n])=>{const q=qual(l,rkC);return'<br>'+(q.ok?'✅ ':'🔒 ')+'<span style="font-weight:700">'+n+'</span>: '+q.txt+(q.ok&&l==='reg'?'':' · <span style="color:'+(q.ok?'#7ee08a':'var(--gold)')+'">'+(q.ok?'qualificato':q.have)+'</span>')}).join('')+'</p></div>';
  const pi=rows.findIndex(r=>r.me),top=rows.slice(0,15);
  h+='<table class="rkt">'+top.map((r,i)=>'<tr'+(r.me?' class="me"':'')+'><td>'+(i+1)+'°</td><td>'+(r.me?'<b>Tu</b>':r.n)+' <small>'+r.sub+'</small></td><td>'+r.v+' pt</td></tr>').join('')+(pi>=15?'<tr><td></td><td>…</td><td></td></tr><tr class="me"><td>'+(pi+1)+'°</td><td><b>Tu</b> <small>'+rows[pi].sub+'</small></td><td>'+rows[pi].v+' pt</td></tr>':'')+'</table>';
  if(!me)h+='<p style="font-size:14px;opacity:.8">'+(rkL==='eu'||rkL==='mon'?'Non sei ancora in questa classifica: servono gare internazionali, che arriveranno con i luoghi all\'estero.':'Non hai ancora punti in questa classifica: partecipa alle gare di '+RK_CATS.find(c=>c[0]===rkC)[1].toLowerCase()+(rkL==='reg'?' in '+rkR:'')+' dal Calendario.')+'</p>';
  h+='<p style="font-size:13px;opacity:.7">Punti per gara come in MotoGP: 1° 25, 2° 20, 3° 16, 4° 13, 5° 11, 6° 10, 7° 9, 8° 8, 9° 7, 10° 6, 11° 5, 12° 4, 13° 3, 14° 2, 15° 1 · prove di campionato ×1,5. I punti li danno solo i tornei regionali (coppa di bronzo) e i campionati italiani (argento), europei (oro) e mondiali (mappamondo); i tornei locali non danno punti ma ti fanno notare dai club e servono per qualificarti ai regionali. Per salire di livello servono risultati nel livello sotto: gare locali → regionali → italiani → europei → mondiali. Categorie: Colpo, Feeder (anche laghetti), Trota (lago e torrente), Lago (persico, coregone, agone, carpa, pesce gatto), Mare (riva e barca).</p>';
  $('rkb').innerHTML=h}
+$('m-wft').addEventListener('click',()=>{renderWft();$('wftp').classList.add('on')});$('wftback').addEventListener('click',()=>$('wftp').classList.remove('on'));
 $('m-rank').addEventListener('click',()=>{rkY=null;renderRank();$('rkp').classList.add('on')});
 $('rkc').addEventListener('click',()=>$('rkp').classList.remove('on'));
 $('rkb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.lv)rkL=d.lv;if(d.c)rkC=d.c;if(d.r)rkR=d.r;if(d.y)rkY=+d.y;renderRank()});
@@ -3320,7 +3485,6 @@ function renderMenu(){const d=now(),t=tourOf(d);$('m-gos').textContent=Lc().n;
 renderMenu();
 $('menub').addEventListener('click',()=>{if(MP.phase==='run'){mpShow();return}if(st!=='idle')return;renderMenu();$('menu').classList.add('on')});
 $('m-go').addEventListener('click',()=>{if(isFrozen(save.loc)){$('m-loc').click();return}$('menu').classList.remove('on');$('cline').textContent=condLine();hud()});
-const ZONE={"Italia":{"Veneto":["brian","bianco","mondo","spgu","parad","sottom","sabbioni","jesolo","eraclea","caorle","bibione","cnr","cuori","giudecca","scroce","tramb","sile","zattere","alleghe","garda","lago","mincio"],"Trentino-Alto Adige":["noce","verm","sarca","corn","nemb","cism","resia"],"Friuli-Venezia Giulia":["trieste","isonzo","tagl","barcis","marano","grado","gradob","maranob","triesteb"],"Lombardia":["como","iseo","magg","idro","garl","po","ticino","adda","oglio","mant","canlo","iseob","maggb","gardab","fissero","mallero"],"Piemonte":["orta","maggp","viver","potor","sesia","tanaro","maggpb"],"Valle d'Aosta":["dora","vdalaghi"],"Liguria":["genova","cinque","ponente","ligb","genb","cinqb","ponb"],"Emilia-Romagna":["cer","reno","suvia","comac","cesen","rimin","riminb"],"Toscana":["arno","elsa","borgh","solano","bilan","livo","livb","viar","viarb","arge","argeb"],"Umbria":["tevere","trasi","corba","topino","timia","trevi","pietraf"],"Marche":["metauro","villo","esino","ancona","anconab","sbt","sbtb"],"Lazio":["bolsena","braccia","teverer","salto","turano","fibreno","canter","aniene","anzio","anziob","gaeta","gaetab","civita"],"Abruzzo":["campot","scanno","aterno","sangro","vmulin","teater","pescar","trabo","pescab","vastob"],"Molise":["guardi","bifer","voltu","termol","termob"],"Campania":["matese","voltuc","sele","napoli","salern","caprib"],"Puglia":["lesina","varano","vieste","bari","taran","otran","salenb"],"Basilicata":["montic","pertus","sgiul","marat","maratb"],"Calabria":["arvo","cecita","crati","tropea","reggio","strettb"],"Sicilia":["pozzi","piana","palerm","ortig","sanvit","eolieb"],"Sardegna":["omodeo","coghin","cabras","caglia","alghe","maddb","villab"]},"Europa":{"🇬🇧 Regno Unito":["tamigi","trent","comm"],"🇮🇪 Irlanda":["innis","cavan"],"🇫🇷 Francia":["madine","frmedb"],"🇪🇸 Spagna":["barce","barceb","ebro","forment","formb","ibiza","ibizab","gcan","gcanb"],"🇵🇹 Portogallo":["sorraia","madeirab","azzorb"],"🇬🇷 Grecia":["creta","cretab"],"🇸🇪 Svezia":["iceswe"],"🇫🇮 Finlandia":["saimaa"],"🇱🇹 Lituania":["trakai"],"🇨🇿 Repubblica Ceca":["moldava"],"🇸🇰 Slovacchia":["vah"],"🇭🇺 Ungheria":["balaton","carpeu"],"🇭🇷 Croazia":["drava"],"🇧🇦 Bosnia":["modrac","una"],"🇲🇪 Montenegro":["cattarob"]},"Mondo":{"🇹🇭 Thailandia":["bkklago","chaoph","ping","kok","samui","samuib","phuket","phuketb","simib","jbondb","rayab"],"🇱🇦 Laos":["lpmek","namkhan","kuangsi","vangv","vient"],"🇻🇳 Vietnam":["hanoi","fiumros","saigon","delta","halongb"],"🇯🇴 Giordania":["aqaba","aqabab"],"🇲🇽 Messico":["cancunb","playa","playab","tulum","chetu","cabob","chapala"],"🇧🇿 Belize":["spflat","spb","cayeb"],"🇺🇸 Stati Uniti":["fox","icemi","okee","konab"],"🇿🇦 Sudafrica":["sabass"],"🇦🇺 Australia":["cairnsb"]}};
 const ZICO={Italia:'🇮🇹',Europa:'🇪🇺',Mondo:'🌍'};let locNav={z:null,g:null};
 function zoneOf(a){for(const z in ZONE)for(const g in ZONE[z])if(ZONE[z][g].includes(a))return[z,g];return[ESTERO.includes(a)?'Mondo':'Italia','Altri']}
 function grpAreas(z,g){const r=(ZONE[z]&&ZONE[z][g])?ZONE[z][g].slice():[];for(const a in AREAS)if(!r.includes(a)){const q=zoneOf(a);if(q[0]===z&&q[1]===g)r.push(a)}return r.filter(a=>AREAS[a])}
@@ -3334,7 +3498,7 @@ function renderLocs(){const L=LVL(),N=locNav;let h='';
  else{$('loct').textContent=N.g;h=grpAreas(N.z,N.g).sort((a,b)=>LOCS[a].lv-LOCS[b].lv).map(ak=>'<div class="cath" style="grid-column:1/-1"><b>'+AREAS[ak].n+'</b><span>'+AREAS[ak].sub+' · <b style="color:#9fd3ff">'+(ak===Lc().area?'📍 Sei qui':travelTxt(travel(Lc().area,ak)))+'</b></span></div>'+Object.keys(LOCS).filter(k=>LOCS[k].area===ak).sort((a,b)=>LOCS[a].lv-LOCS[b].lv).map(k=>{const lk=LOCS[k].lv>L,fz=!lk&&isFrozen(k),nm=LOCS[k].n.split(' · ').slice(-1)[0];return'<button class="mbtn'+(k===save.loc?' pri':'')+'" data-l="'+k+'"'+(lk||fz?' disabled':'')+'>'+(lk?'🔒 ':'')+nm+'<small>'+(lk?'Si sblocca al livello '+LOCS[k].lv:fz?'Ghiacciato: si riapre a marzo':LOCS[k].sub.split(' · ')[0]+' · 3 postazioni')+'</small></button>'}).join('')).join('')}
  $('loclist').innerHTML=h;$('locback').textContent=N.z?'↩ Indietro':'↩ Menu';$('loclist').scrollTop=0;$('locp').querySelector('.mm').scrollTop=0}
 $('m-loc').addEventListener('click',()=>{locNav={z:null,g:null};renderLocs();$('locp').classList.add('on')});
-$('loclist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){locNav={z:b.dataset.z,g:null};renderLocs();return}if(b.dataset.g){locNav.g=b.dataset.g;renderLocs();return}const k=b.dataset.l;if(!k)return;if(k!==save.loc){const T=travel(Lc().area,LOCS[k].area);if(save.coins<T.eur){msg('Non hai abbastanza soldi per il viaggio: servono '+T.eur+' €',2.5);return}save.coins-=T.eur;save.clock+=T.min*60000;save.loc=k;save.post=1;target=null;applyMont();store();setTimeout(()=>msg(T.walk?'Ti sposti di postazione: 5 minuti':'Sei arrivato! Viaggio: '+fmtMin(T.min)+(T.eur?' · spesi '+T.eur+' €':''),2.8),300)}$('locp').classList.remove('on');$('menu').classList.remove('on');$('cline').textContent=condLine();hud()});
+$('loclist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){locNav={z:b.dataset.z,g:null};renderLocs();return}if(b.dataset.g){locNav.g=b.dataset.g;renderLocs();return}const k=b.dataset.l;if(!k)return;if(k!==save.loc){const T=travel(Lc().area,LOCS[k].area);if(save.coins<T.eur){msg('Non hai abbastanza soldi per il viaggio: servono '+T.eur+' €',2.5);return}save.coins-=T.eur;save.clock+=T.min*60000;save.loc=k;save.post=1;target=null;applyMont();store();{const z=tzHere(),it=new Date(save.clock),lt=now();setTimeout(()=>msg(T.walk?'Ti sposti di postazione: 5 minuti':'Sei arrivato! Viaggio: '+fmtMin(T.min)+(T.eur?' · spesi '+T.eur+' €':'')+(z?' · qui sono le '+fmtH(hrs(lt))+' (in Italia le '+fmtH(hrs(it))+')':''),z?4:2.8),300)}}$('locp').classList.remove('on');$('menu').classList.remove('on');$('cline').textContent=condLine();hud()});
 $('locback').addEventListener('click',()=>{if(locNav.g){locNav.g=null;renderLocs();return}if(locNav.z){locNav.z=null;renderLocs();return}$('locp').classList.remove('on')});
 $('m-shop').addEventListener('click',()=>{renderShop();$('shop').classList.add('on')});
 $('m-gear').addEventListener('click',()=>{gw=Lc().water;renderGear();$('gear').classList.add('on')});
@@ -3381,7 +3545,7 @@ function renderCal(){
  $('cmonth').textContent=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'][m]+' '+y;
  let h=['L','M','M','G','V','S','D'].map(x=>'<div class="h">'+x+'</div>').join('')+'<div></div>'.repeat(off);
  for(let i=1;i<=days;i++){const d=new Date(y,m,i),k=dkey(d),t=tourOf(d),w=weather(new Date(y,m,i,9));
-  h+='<button data-k="'+k+'" class="'+(d<today?'past ':'')+(+d===+today?'today ':'')+(t?'tour ':'')+(t&&(t.champ||t.special||t.rt)?'champ ':'')+(k===calSel?'sel':'')+'">'+i+'<small>'+(t?((()=>{const A=tourAll(d),O=['mon','eu','naz','reg'],q=x=>{const i=O.indexOf(tLvl(x));return i<0?9:i},b=A.slice().sort((x,z)=>q(x)-q(z))[0];return A.length>1?(tIcon(b)||'🎣')+' '+A.length+' gare':tLvl(t)?tIcon(t)+' '+LVN[tLvl(t)]:null})())||(t.special?'🦑 Calamari':'Gara · '+({lago:'Laghetto',zattere:'Laguna',garda:'Garda',alleghe:'Alleghe',brian:'Brian',cuori:'Cuori',bianco:'C. Bianco',fissero:'Fissero',mincio:'Mincio',mondo:'Mondo Pesca',spgu:'S. Pietro in Gu',parad:'Paradiso S.',sottom:'Sottomarina',sabbioni:'P. Sabbioni',jesolo:'Jesolo',eraclea:'Eraclea M.',caorle:'Caorle',bibione:'Bibione',cnr:'Piattaforma'}[t.loc]||LOCS[t.loc].an)):WXS[w])+'</small></button>'}
+  h+='<button data-k="'+k+'" class="'+(d<today?'past ':'')+(+d===+today?'today ':'')+(t?'tour ':'')+(t&&(t.champ||t.special||t.rt||t.intl||t.wft||t.wftq)?'champ ':'')+(k===calSel?'sel':'')+'">'+i+'<small>'+(t?((()=>{const A=tourAll(d),O=['mon','eu','naz','reg'],q=x=>{if(x.wft)return['fin','slam','m1000'].includes(x.wl)?-1:5;const i=O.indexOf(tLvl(x));return i<0?9:i},b=A.slice().sort((x,z)=>q(x)-q(z))[0];return A.length>1?(tIcon(b)||'🎣')+' '+A.length+' gare':tLvl(t)?tIcon(t)+' '+LVN[tLvl(t)]:null})())||(t.special?'🦑 Calamari':t.wft?WLV[t.wl].ic+' '+t.short:t.wftq?'🎟️ '+t.short:t.intl?'🌐 '+t.short:'Gara · '+({lago:'Laghetto',zattere:'Laguna',garda:'Garda',alleghe:'Alleghe',brian:'Brian',cuori:'Cuori',bianco:'C. Bianco',fissero:'Fissero',mincio:'Mincio',mondo:'Mondo Pesca',spgu:'S. Pietro in Gu',parad:'Paradiso S.',sottom:'Sottomarina',sabbioni:'P. Sabbioni',jesolo:'Jesolo',eraclea:'Eraclea M.',caorle:'Caorle',bibione:'Bibione',cnr:'Piattaforma'}[t.loc]||LOCS[t.loc].an)):WXS[w])+'</small></button>'}
  $('cgrid').innerHTML=h;renderDay();
 }
 function renderDay(){
@@ -3401,23 +3565,25 @@ $('cday').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='tgo')goDay(d);
 });
 function goDay(d){const t=tourOf(d);let tv='';if(t&&t.loc!==Lc().area){const T=travel(Lc().area,t.loc),pay=!(save.car&&save.car.club&&save.car.club.type==='contr'&&save.tour&&save.tour.k===dkey(d));if(pay&&save.coins<T.eur){msg('Non hai abbastanza soldi per il viaggio: servono '+T.eur+' €',2.5);return}if(pay)save.coins-=T.eur;tv=pay?' · viaggio '+T.eur+' €':' · viaggio pagato dal club';save.loc=t.loc;save.post=1;target=null;applyMont()}
- save.clock=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),t?Math.floor(t.h0)-1:Math.max(5,Math.floor(sun(d).sr)-1),30);store();$('cline').textContent=condLine();msg('Sei andato al '+d.getDate()+' '+MESI[d.getMonth()]+tv,2);renderCal()}
+ save.clock=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),t?Math.floor(t.h0)-1:Math.max(5,Math.floor(sun(d).sr)-1),30)-tzHere()*36e5;store();$('cline').textContent=condLine();msg('Sei andato al '+d.getDate()+' '+MESI[d.getMonth()]+tv,2);renderCal()}
 let evD=null;
 function openEvent(d){evD=d;let Q;const t=tourOf(d),k=dkey(d),lv=1+Math.floor(save.xp/100),nw=now(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();
  const start=new Date(y,m,dd,Math.floor(t.h0),0),end=new Date(y,m,dd,Math.floor(t.h1),0),reg=save.tour&&save.tour.k===k,other=save.tour&&!save.tour.done&&save.tour.k!==k;
  $('evt').textContent=t.n;$('evs').textContent=GIORNI[d.getDay()]+' '+dd+' '+MESI[m]+' · '+LOCS[t.loc].an;
  const sp=t.sp?t.sp.map(x=>FISH[x].n).join(', '):'tutti i pesci in misura';
- const rows=(t.special?[['Evento speciale',t.campo+', '+t.paese],['Nel gioco','si pesca dalla barca alla piattaforma, in una delle 3 postazioni']]:t.champ?[['Campionato',t.champ.n+' – '+t.champ.sub],['Campo di gara',t.campo+', '+t.paese+' · organizza '+t.org],['Nel gioco','si pesca al '+AREAS[t.loc].n+', in uno dei suoi luoghi'+(t.nassa?' · serve la nassa':'')]]:[['Dove',AREAS[t.loc].n+' ('+AREAS[t.loc].sub+') · in uno dei suoi luoghi']]).concat([['Orario','dalle '+fmtH(t.h0)+' alle '+fmtH(t.h1)],['Regola',t.d],['Regolamento',(()=>{const c=rkCat(t),S=secInfo(start,t).S;return(S>1?'Sorteggio di settore e picchetto · '+S+' settori: conta prima il piazzamento nel tuo settore, poi il peso · ':'')+'pesci sotto misura e specie non valide non contano · '+(c==='trota'||c==='lago'?'pastura vietata':'pastura massima 12 litri (3 lanci)')+' · si pesca solo dalle '+fmtH(t.h0)+' alle '+fmtH(t.h1)+(save.fed===start.getFullYear()?'':' · serve il tesseramento federale annuale (30 €'+(save.car&&save.car.club?', lo paga il club)':')'))})()],['Pesci validi',sp],['Livello',Math.max(t.lv,LOCS[t.loc].lv)+' richiesto · il tuo è '+lv],['Iscrizione',t.fee+' € (hai '+save.coins+' €)'],['Premi',t.pr.join(' / ')+' €'+(t.big?tourGear(start,t).map((g,i)=>g?'<br>'+(i+1)+'° anche: '+g.it.n:'').join(''):'')],['Avversari',(()=>{const L=npcNames(d,t);return L.length+(t.champ?' squadre: ':' pescatori: ')+L.slice(0,6).join(', ')+'…'})()],['Meteo previsto',WX[weather(start)]+', '+temp(start)+'°']].concat(t.champ?[['Classifica '+y,(()=>{const tb=champTable(t.champ,y);return tb.done?tb.rows.map((r,i)=>(i+1)+'° '+(r[0]==='Tu'?'<b>Tu</b>':r[0])+' ('+r[1]+')').join(' · ')+'<br><small>punti = somma dei piazzamenti, vince chi ne ha meno · '+tb.done+' prove su '+t.champ.prove.length+'</small>':'nessuna prova ancora disputata'})()],['Premi finali',t.champ.final.join(' / ')+' € ai primi tre della classifica']]:[]));
+ const rows=(t.wftq?[['Qualificazioni','World Fishing Tour · '+t.short.replace('Qual. ','')+' ('+WLV[t.wl].n+')'],['Campo di gara',t.campo+', '+t.paese],['Come funziona','i primi 4 entrano nel torneo di domani e prendono '+WQP[t.wl]+' punti mondiali']]:t.wft?[['Circuito','World Fishing Tour · '+WLV[t.wl].ic+' '+WLV[t.wl].n+' · '+WTY[t.ty][0]+' '+WTY[t.ty][1]],['Campo di gara',t.campo+', '+t.paese],['Punti',t.wl==='fin'?'come le ATP Finals: 1500 al campione imbattuto · 1000 al 2° · 600 ai semifinalisti · 200 al 5°–6°':tTxt(WTIER[t.wl])],['Accesso',WLV[t.wl].rk?'tra i primi '+WLV[t.wl].rk+' della classifica mondiale':'aperto a tutti']]:t.intl?[['Gara internazionale',t.campo+', '+t.paese+' · '+t.org],['Classifiche','conta per la classifica '+(t.scope==='mon'?'mondiale':'europea e mondiale')]]:t.special?[['Evento speciale',t.campo+', '+t.paese],['Nel gioco','si pesca dalla barca alla piattaforma, in una delle 3 postazioni']]:t.champ?[['Campionato',t.champ.n+' – '+t.champ.sub],['Campo di gara',t.campo+', '+t.paese+' · organizza '+t.org],['Nel gioco','si pesca al '+AREAS[t.loc].n+', in uno dei suoi luoghi'+(t.nassa?' · serve la nassa':'')]]:[['Dove',AREAS[t.loc].n+' ('+AREAS[t.loc].sub+') · in uno dei suoi luoghi']]).concat([['Orario','dalle '+fmtH(t.h0)+' alle '+fmtH(t.h1)],['Regola',t.d],['Regolamento',(()=>{const c=rkCat(t),S=secInfo(start,t).S;return(S>1?'Sorteggio di settore e picchetto · '+S+' settori: conta prima il piazzamento nel tuo settore, poi il peso · ':'')+'pesci sotto misura e specie non valide non contano · '+(c==='trota'||c==='lago'?'pastura vietata':'pastura massima 12 litri (3 lanci)')+' · si pesca solo dalle '+fmtH(t.h0)+' alle '+fmtH(t.h1)+(save.fed===start.getFullYear()?'':' · serve il tesseramento federale annuale (30 €'+(save.car&&save.car.club?', lo paga il club)':')'))})()],['Pesci validi',sp],...(t.wft||t.wftq?[]:[[rkTier(t)==='m15'?'Punti merito':'Punti in classifica','come nel tennis ('+{m15:'ITF 15',m25:'ITF 25',c75:'Challenger 75',a250:'ATP 250',a500:'ATP 500',m1000:'Masters 1000'}[rkTier(t)]+'): '+tTxt(rkTier(t))]]),['Livello',(t.champ||t.intl||t.wft||t.wftq?t.lv:Math.max(t.lv,LOCS[t.loc].lv))+' richiesto · il tuo è '+lv],['Iscrizione',t.fee+' € (hai '+save.coins+' €)'],['Premi',t.pr.join(' / ')+' €'+(t.big?tourGear(start,t).map((g,i)=>g?'<br>'+(i+1)+'° anche: '+g.it.n:'').join(''):'')],['Avversari',(()=>{const L=npcNames(d,t);return L.length+(t.champ?' squadre: ':' pescatori: ')+L.slice(0,6).join(', ')+'…'})()],['Meteo previsto',(()=>{const sl=save.loc;save.loc=LOCS[t.loc]?t.loc:sl;try{return WX[weather(start)]+', '+temp(start)+'°'}finally{save.loc=sl}})()]].concat(t.champ?[['Classifica '+y,(()=>{const tb=champTable(t.champ,y);return tb.done?tb.rows.map((r,i)=>(i+1)+'° '+(r[0]==='Tu'?'<b>Tu</b>':r[0])+' ('+r[1]+')').join(' · ')+'<br><small>punti = somma dei piazzamenti, vince chi ne ha meno · '+tb.done+' prove su '+t.champ.prove.length+'</small>':'nessuna prova ancora disputata'})()],['Premi finali',t.champ.final.join(' / ')+' € ai primi tre della classifica']]:[]));
  $('evk').innerHTML=rows.map(([a,b])=>'<span>'+a+'</span><div>'+b+'</div>').join('');
  let note='',can=false;
  if(reg)note='Sei già iscritto a questa gara.';
  else if(nw>=start)note=nw>end?'Questa gara è già finita.':'Le iscrizioni sono chiuse: la gara è iniziata.';
- else if(lv<Math.max(t.lv,LOCS[t.loc].lv))note='Ti serve il livello '+Math.max(t.lv,LOCS[t.loc].lv)+' per partecipare'+(LOCS[t.loc].lv>lv?' (il luogo '+LOCS[t.loc].an+' si sblocca al livello '+LOCS[t.loc].lv+')':'')+'.';
- else if((t.rt||(t.champ&&!Object.keys(save.champ||{}).some(k=>k.startsWith(t.champ.id+d.getFullYear()+'_'))))&&!(Q=qual(tLvl(t),rkCat(t))).ok)note='Non sei ancora qualificato. Per accedere serve: '+Q.txt+' ('+Q.have+'). Guarda in Classifiche.';
+ else if(lv<(t.champ||t.intl||t.wft||t.wftq?t.lv:Math.max(t.lv,LOCS[t.loc].lv)))note='Ti serve il livello '+(t.champ||t.intl||t.wft||t.wftq?t.lv:Math.max(t.lv,LOCS[t.loc].lv))+' per partecipare'+(!(t.champ||t.intl||t.wft||t.wftq)&&LOCS[t.loc].lv>lv?' (il luogo '+LOCS[t.loc].an+' si sblocca al livello '+LOCS[t.loc].lv+')':'')+'.';
+ else if(t.champ&&t.champ.lvl==='reg'&&(Q=regTaken(t.champ,d.getFullYear())))note='Quest\'anno fai già il '+Q.n+': si gareggia per una sola regione in ogni disciplina.';
+ else if((t.rt||(t.champ&&!Object.keys(save.champ||{}).some(k=>k.startsWith(t.champ.id+d.getFullYear()+'_'))))&&!(Q=qual(t.rt?'rt':tLvl(t),rkCat(t))).ok)note='Non sei ancora qualificato. Per accedere serve: '+Q.txt+' ('+Q.have+'). Guarda in Classifiche.';
+ else if((t.wft||t.wftq)&&!(Q=wftOk(t,d)).ok)note=Q.txt;
  else if(t.nassa&&!save.acc.nassa)note='Per la pesca al colpo serve la nassa: la trovi nel negozio, tra gli accessori.';
  else if(save.coins<t.fee&&!(save.car&&save.car.club))note='Non hai abbastanza soldi per l\'iscrizione.';
  else if(other)note='Sei già iscritto a un\'altra gara: puoi partecipare a una gara alla volta.';
- else{note='Puoi partecipare!'+(save.car&&save.car.club?' La quota la paga il tuo club.':'');can=true}
+ else{note='Puoi partecipare!'+(t.wft&&(Q=wftOk(t,d)).how?' Entri '+Q.how+'.':'')+(save.car&&save.car.club?' La quota la paga il tuo club.':'');can=true}
  $('evn').textContent=note;$('evyes').style.display=can?'':'none';
  {const L=tourAll(d),b=$('evsw');if(L.length>1&&!(save.tour&&save.tour.k===k&&save.tour.id)){const o=L[(L.findIndex(z=>z.id===t.id)+1)%L.length];b.style.display='';b.textContent='Altra gara di oggi: '+o.n}else b.style.display='none'}
  $('evgo').style.display=(nw<start&&dkey(nw)!==k)?'':'none';
@@ -3480,11 +3646,11 @@ if(!save.caught)save.caught={};if(!save.aq)save.aq={s:[],d:[]};
 const REG=[['Veneto',['lago','zattere','garda','alleghe','brian','cuori','bianco','fissero','mincio','mondo','spgu','parad','sottom','sabbioni','jesolo','eraclea','caorle','bibione','cnr','giudecca','scroce','tramb','sile']],
  ['Trentino',['noce','verm','sarca','corn','nemb','cism','resia']],
  ['Friuli',['trieste','isonzo','tagl','barcis','marano','grado','gradob','maranob','triesteb']],
- ['Lombardia',['como','iseo','magg','idro','garl','po','ticino','adda','oglio','mant','canlo','iseob','maggb','gardab']],
+ ['Lombardia',['como','iseo','magg','idro','garl','po','ticino','adda','oglio','mant','canlo','iseob','maggb','gardab','mallero']],
  ['Piemonte e Valle d\'Aosta',['orta','maggp','maggpb','viver','potor','sesia','tanaro','dora','vdalaghi']],
  ['Liguria',['genova','cinque','ponente','ligb','genb','cinqb','ponb']],
  ['Toscana',['arno','elsa','borgh','solano','bilan','livo','livb','viar','viarb','arge','argeb']],
- ['Umbria',['tevere','trasi','corba','topino','timia','trevi']],
+ ['Umbria',['tevere','trasi','corba','topino','timia','trevi','pietraf']],
  ['Marche',['metauro','villo','esino','ancona','anconab','sbt','sbtb']],
  ['Lazio',['bolsena','braccia','teverer','salto','turano','fibreno','canter','aniene','anzio','anziob','gaeta','gaetab','civita']],
  ['Abruzzo',['campot','scanno','aterno','sangro','vmulin','teater','pescar','trabo','pescab','vastob']],
