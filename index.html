@@ -63,6 +63,7 @@ body:has(#menu.on) .ui,body:has(#menu.on) #main{opacity:0;pointer-events:none!im
 #main:active{transform:scale(.95)}
 #back{position:absolute;left:10px;bottom:12px;height:44px;padding:0 18px;border-radius:22px;font-size:17px;font-weight:600;display:none}
 #back.on{display:block}
+#trl,#tspd{position:absolute;right:128px;height:42px;padding:0 16px;border-radius:21px;font-size:16px;font-weight:700;display:none}#trl{bottom:14px}#tspd{bottom:62px}#trl.on,#tspd.on{display:block}
 #pull{position:absolute;left:118px;bottom:12px;height:44px;padding:0 18px;border-radius:22px;font-size:17px;font-weight:600;display:none;touch-action:none}
 #pull.on{display:block}#pull:active{background:rgba(255,255,255,.25)}
 #power{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(36vw,300px);display:none;text-align:center;font-size:20px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -207,6 +208,8 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
   <button id="back" class="panel">↩ Ritira</button>
   <button id="pull" class="panel">⟲ Avvicina</button>
   <button id="main">LANCIA</button>
+  <button id="trl" class="panel">🚤 Traina</button>
+  <button id="tspd" class="panel">⛵ Media</button>
 </div>
 <div id="menu" class="ov on"><div class="mtop"><button class="btn" id="m-snd">Suoni: sì</button><button class="btn" id="m-mode">Modalità</button><button class="btn" id="m-tut">Tutorial</button><button class="btn" id="m-save">Salvataggio</button></div><div class="mm">
   <h1>Pesca in Laguna</h1>
@@ -1987,7 +1990,12 @@ const BAITS={
  streamtarp:{lv:7,wt:'s',n:'Streamer da tarpon',p:18,q:1,art:1,fly:1,big:1.5,w:{tarpon:14,snook:10,barracuda:8,carango:6,lutjano:6,queenfish:4}},
  poppergt:{lv:9,wt:'s',n:'Popper GT gigante',p:70,q:1,art:1,spin:1,big:2.2,w:{carango:18,queenfish:8,tonnodente:8,barracuda:5,cerniacor:3,lampuga:4}},
  bucktail:{lv:5,wt:'s',n:'Bucktail jig',p:25,q:1,art:1,spin:1,w:{snook:12,tarpon:6,permit:6,lutjano:8,cerniacor:8,barracuda:6,bonefish:3,branzino:6,serra:4,leccia:3}},
- traina:{lv:9,wt:'s',n:'Esca da traina (kona)',p:80,q:1,art:1,spin:1,big:2,w:{marlin:16,wahoo:14,pinnagialla:14,lampuga:12,pescevela:10,tonno:6,palamita:6,tonnodente:6}},
+ polpotr:{lv:8,wt:'s',n:'Polpetto da traina',p:35,q:1,art:1,spin:1,big:1.6,troll:1,w:{tonno:14,pinnagialla:12,lampuga:12,palamita:14,tonnodente:8,sgombroreale:10,wahoo:6,leccia:6,serra:6,queenfish:6}},
+ konahead:{lv:12,wt:'s',n:'Kona head da marlin',p:120,q:1,art:1,spin:1,big:2.6,troll:1,w:{marlin:22,pescevela:12,wahoo:10,pinnagialla:10,lampuga:6,tonno:4}},
+ piuma:{lv:6,wt:'s',n:'Piumetta da tonnetti',p:15,q:1,art:1,spin:1,big:1.1,troll:1,w:{palamita:16,tonno:6,sgombro:10,lampuga:8,leccia:6,serra:8,aguglia:6,sugarello:4}},
+ minnowtr:{lv:7,wt:'s',n:'Minnow da traina profonda',p:40,q:1,art:1,spin:1,big:1.7,troll:1,w:{dentice:14,ricciola:14,barracuda:10,carango:10,sgombroreale:10,wahoo:8,cernia:6,cerniacor:6,lutjano:6,serra:8,leccia:8,queenfish:6}},
+ calamtr:{lv:10,wt:'s',n:'Calamaro artificiale da traina',p:50,q:1,art:1,spin:1,big:2,troll:1,w:{tonno:12,pinnagialla:12,marlin:8,ricciola:8,dentice:6,lampuga:6,tonnodente:6}},
+ traina:{lv:9,wt:'s',n:'Esca da traina (kona)',p:80,q:1,art:1,spin:1,big:2,troll:1,w:{marlin:16,wahoo:14,pinnagialla:14,lampuga:12,pescevela:10,tonno:6,palamita:6,tonnodente:6}},
  rana:{lv:4,wt:'d',n:'Rana in gomma',p:30,q:1,art:1,spin:1,w:{testaserp:16,bass:12,luccio:6,barramundi:4}},
  pastathai:{lv:5,wt:'d',n:'Pastella thailandese',p:12,q:20,big:1.4,w:{carpasiam:16,pangasius:12,pangasio:12,pacu:8,tilapia:6,barbomek:8}},
  pescemorto:{lv:6,wt:'d',n:'Pesce morto (esca thai)',p:18,q:5,big:1.8,w:{arapaima:14,redtail:14,pangasius:6,barramundi:8,siluro:6}},
@@ -2090,6 +2098,9 @@ const GEAR={
   {id:'avvisatore',lv:3,n:'Avvisatori e rod pod',p:60,d:'Per feeder e carpfishing: suona all\'abboccata e hai molto più tempo per ferrare'},
   {id:'eco',lv:6,n:'Ecoscandaglio',p:150,d:'In barca trovi i branchi: più abboccate al largo'},
   {id:'cintura',lv:8,n:'Cintura da combattimento',p:120,d:'Per i pesci giganti: sopra i 15 kg il pesce tira il 15% in meno'},
+  {id:'guardiano',lv:8,n:'Piombo guardiano (downrigger)',p:60,d:'In traina porta l\'esca in profondità: più dentici, ricciole e cernie'},
+  {id:'divergenti',lv:10,n:'Divergenti (outrigger)',p:150,d:'In traina allargano le esche dietro la barca: +25% di abboccate'},
+  {id:'sedia',lv:14,n:'Sedia da combattimento',p:400,d:'In barca, per i pesci sopra i 50 kg: tirano il 20% in meno'},
   {id:'palo',lv:6,n:'Skiff con palo (flats)',p:250,d:'Ti muovi in silenzio sulle secche: più abboccate sui flats e nelle lagune basse'},
   {id:'guantig',lv:5,n:'Guanti da pesca',p:20,d:'Il filo non ti taglia le dita: nelle fughe dei pesci grossi la tensione sale più piano'},
   {id:'raffio',lv:8,n:'Raffio',p:90,d:'Per salire a bordo i pesci sopra i 20 kg: senza, quasi sempre scappano sotto la barca'},
@@ -2169,6 +2180,8 @@ const RCAT=[
  ['Daiko','Saltigo Slow Jig','bole',4,[[1.98,'200-350',340]]],
  ['Tubertoni','Abisso Vertical','bole',5,[[2,'250-400',520]]],
  ['Assa','Traina Costiera','bigg',1,[[2.1,'20',70]]],
+ ['Assa','Traina Leggera','bigg',1,[[2.4,'12',55],[2.4,'20',65]]],
+ ['Pinn','Bent Butt Big Game','bigg',4,[[1.6,'80',380],[1.6,'130',450]]],
  ['Pinn','Squalo Stand-Up','bigg',2,[[1.7,'30',140],[1.7,'50',160]]],
  ['Shimaro','Tirono Stand-Up','bigg',3,[[1.68,'50',260],[1.68,'80',290]]],
  ['Aba Garza','Megatonno Pro','bigg',4,[[1.75,'80',420],[1.75,'130',480]]],
@@ -2286,6 +2299,7 @@ const MCAT=[
  ['Shimaro','Stela SW GT',5,[['14000 XG',25,6.2,300,1290,10],['18000 HG',30,5.7,330,1350,10]]],
  ['Daiko','Saltiga Popping',5,[['14000 XH',25,6.2,300,1190,10],['18000 H',30,5.7,350,1250,10]]],
  ['Pinn','Slammer IV GT',3,[['10500',23,4.2,360,330,8],['12000',25,4.2,420,360,9]]],
+ ['Pinn','Fathom Leva',3,[['15LD',15,5.3,500,260,7],['25LD',20,4.6,600,320,8]]],
  ['Pinn','International Leva',4,[['30VISX',18,6.2,600,690,9],['50VISW',27,4.0,700,890,10],['80VISW',40,3.0,900,1190,11]]],
  ['Shimaro','Tiagra Leva',5,[['50W LRSA',30,3.4,800,1190,11],['80W',40,2.6,1000,1450,12]]],
  ['Grayz','Mare Fly Reel',2,[['8/9',6,1,180,190,6],['10/12',8,1,250,220,7]]],
@@ -2293,6 +2307,7 @@ const MCAT=[
  ['Tenkara Yama','Senza mulinello (linea fissa)',2,[['LL 4',1,1,5,15,3]]]];
 /* Fili: [marca, modello, tipo n/f/p, qualità, [[diametro mm, carico kg, prezzo €]]] */
 const LCAT=[
+ ['Momoi','Monofilo da traina IGFA','n',3,[[.50,15,12],[.70,24,16],[1.00,37,22],[1.30,60,30]]],
  ['Trabucco','T-Force XPS Match Strong','n',3,[[.121,2.3,5],[.143,2.95,5],[.162,3.98,5],[.181,5.1,5],[.221,6.83,6]]],
  ['Trabucco','T-Force XPS Tekno Saltwater','n',3,[[.25,8.67,11],[.30,12.72,13],[.35,15.9,15]]],
  ['Trabucco','XPS Method Feeder','n',3,[[.283,9.07,9]]],
@@ -2507,7 +2522,8 @@ for(let i=0;i<80;i++)spark.push({d:3+57*Math.random()**.7,x:Math.random(),age:Ma
 
 function msg(s,ms){const m=$('msg');m.textContent=s;m.classList.add('on');msgT=t+(ms||1.6)}
 let stT=0;function stateText(s){const e=$('state');e.textContent=s;clearTimeout(stT);if(/^Tieni premuto LANCIA/.test(s)){e.style.visibility='hidden';stT=setTimeout(()=>{if(e.textContent===s&&st==='idle')e.style.visibility=''},30000)}else e.style.visibility=''}
-function hud(){
+function trollHud(){try{const bt=BOATS.includes(Lc().area);$('trl').classList.toggle('on',bt&&(st==='idle'||(st==='waiting'&&troll)));$('trl').textContent=troll&&st==='waiting'?'⏹ Ferma traina':'🚤 Traina';$('tspd').classList.toggle('on',!!troll&&st==='waiting');$('tspd').textContent=TSPD[trollSpd]}catch(e){}}
+function hud(){trollHud();
  const lv=1+Math.floor(save.xp/100);$('lvn').textContent=lv;
  $('lv').style.setProperty('--p',(save.xp%100)+'%');
  $('coins').textContent=save.coins+' €';
@@ -2531,6 +2547,7 @@ function pickFish(){
  if(w.sgombro)w.sgombro*=.25;
  if(w.passera){const mo=d.getMonth();if(tide(d).up)w.passera*=1.4;if((mo>=10||mo<=2)&&spot.d<6)w.passera*=.4}
  if(save.school&&save.clock<save.school.t&&w[save.school.k])w[save.school.k]*=3;if(rod.sq&&w.calamaro)w.calamaro*=rod.sq;if(rod.sq&&w.seppia)w.seppia*=rod.sq;
+ if(troll){const want=['','s','m','f'][trollSpd],ord='smf';for(const k in w){const g=TROLLG[k];if(!g){w[k]*=.08;continue}const dd=Math.abs(ord.indexOf(g)-ord.indexOf(want));w[k]*=dd===0?1.6:dd===1?1:.45;if(save.acc.guardiano)w[k]*=g==='s'?1.4:g==='f'?.8:1}}
  let sum=0;for(const k in w)sum+=w[k];if(sum<=0)return null;
  for(let tries=0;tries<3;tries++){
   let r=Math.random()*sum,k;for(k in w){r-=w[k];if(r<=0)break}
@@ -2571,7 +2588,9 @@ main.addEventListener('pointerdown',e=>{
 });
 const up=()=>{if(st==='charging')doCast();reel=false};
 main.addEventListener('pointerup',up);main.addEventListener('pointercancel',up);main.addEventListener('pointerleave',()=>{reel=false});
-$('back').addEventListener('click',()=>{if(st==='waiting'){if(!hasBait)useBait();st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
+$('trl').addEventListener('click',()=>{if(troll&&st==='waiting')trollStop();else trollStart()});
+$('tspd').addEventListener('click',()=>{trollSpd=trollSpd%3+1;hud();stateText('Velocità di traina: '+TSPD[trollSpd]+' · lenta: dentici e ricciole · media: tonni e lampughe · veloce: wahoo e marlin')});
+$('back').addEventListener('click',()=>{troll=0;if(st==='waiting'){if(!hasBait)useBait();st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
 let fBW=null;
 function renderBait(){
  const ks=Object.keys(BAITS).filter(k=>nb(k)>0||k===save.bait),bt=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>',w0=Lc().water==='s'?'s':'d',grp=[[w0],[w0==='s'?'d':'s']].map(([w])=>[w,ks.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===w0))]).filter(g=>g[1].length);
@@ -2685,8 +2704,15 @@ function renderShop(){
  $('slist').innerHTML=h;
 }
 
+let troll=0,trollSpd=2,trollFuel=0;
+const TROLLG={dentice:'s',ricciola:'s',cernia:'s',cerniacor:'s',barracuda:'s',carango:'s',lutjano:'s',serra:'s',leccia:'s',aguglia:'s',tonno:'m',pinnagialla:'m',lampuga:'m',palamita:'m',tonnodente:'m',sgombroreale:'m',queenfish:'m',sgombro:'m',sugarello:'m',wahoo:'f',marlin:'f',pescevela:'f'};
+const TSPD=['','🐢 Lenta','⛵ Media','🚀 Veloce'];
+function trollStart(){if(st!=='idle')return;const b=BAITS[save.bait];if(!b||!b.troll){msg('Per la traina serve un\'esca da traina: kona, polpetto, piumetta, minnow da traina…',2.6);return}if(nb(save.bait)<=0){msg('Esca finita: comprala nel negozio',2);return}
+ const ty=G('rod').ty;if(!['bigg','barca','popping','spin','casting','surf'].includes(ty)){msg('Per la traina ti serve una canna da barca o da big game',2.4);return}
+ troll=1;const px=POSTS[save.post].x;dist=save.acc.guardiano?50:40;cdir={px,dx:0,dy:1};spot={x:px,y:dist,d:+depthAt(px,dist).toFixed(1),lx:0};baseX=W*.5;const tp=tip();cast={t:1,x0:tp.x,y0:tp.y,x1:W*.5,y1:yAt(dist)};landed();onShore=false;$('pull').classList.remove('on');stateText('Traina: la barca va piano, aspetta lo strappo… ('+TSPD[trollSpd]+(save.acc.guardiano?', esca in profondità':'')+')');hud()}
+function trollStop(){if(!troll)return;troll=0;if(st==='waiting')$('back').click();hud()}
 function doCast(){
- $('power').classList.remove('on');
+ troll=0;$('power').classList.remove('on');
  const rod=G('rod');dist=4+power/100*(castMax()-4);if(castMax()<rod.cast&&power>85)msg('Vento forte: il lancio è più corto',1.4);$('ptick').style.display='none';
  const px=POSTS[save.post].x;let dx,dy;
  if(Lc().ice){dist=6;cdir={px,dx:0,dy:1};spot={x:px,y:6,d:+depthAt(px,6).toFixed(1),lx:0};const h=holeXY();baseX=h.x;const p=tip();cast={t:0,x0:p.x,y0:p.y,x1:h.x,y1:h.y};st='flying';hud();stateText('Cali l\'esca nel buco nel ghiaccio…');SFX.cast();return}
@@ -2714,6 +2740,7 @@ function strike(){
 }
 function startFight(){
  if(tMul>1){setMul(1);msg('Tempo tornato normale',1)}
+ if(troll){troll=0;setTimeout(()=>msg('Strike! La barca si ferma',1.4),1300)}
  st='fight';phase='wait';T=25;over=0;slack=0;run=0;sink=0;reel=false;fBot=spot.d;fd0=dist;fDep=layer()===2?spot.d:Math.min(baitDepth(),spot.d);
  $('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;$('tbar').classList.add('on');
  mainBtn('RECUPERA');stateText('Tieni premuto per recuperare, molla se la tensione sale');
@@ -2776,7 +2803,8 @@ function update(dt){
  if(st==='charging'){power+=pdir*dt*80;if(power>=100){power=100;pdir=-1}if(power<=0){power=0;pdir=1}$('pw').style.width=power+'%';$('dist').textContent='Lancio: '+(4+power/100*(G('rod').cast-4)).toFixed(0)+' m'}
  if(st==='flying'){cast.t+=dt;const p=Math.min(1,cast.t/.9);fx=cast.x0+(cast.x1-cast.x0)*p;fy=cast.y0+(cast.y1-cast.y0)*p-Math.sin(p*Math.PI)*H*.22;if(p>=1)landed()}
  if(st==='waiting'){
-  if(pulling&&dist>4){dist=Math.max(4,dist-2.2*G('reel').sp*dt);
+  if(troll){trollFuel+=dt*6000*tMul/3.6e6*(8+trollSpd*6);if(trollFuel>=1){const c=Math.floor(trollFuel);trollFuel-=c;save.coins=Math.max(0,save.coins-c)}if(Math.random()<dt*7){const side=Math.random()<.5?-1:1,u=Math.random(),y0=H*1.02,y1=yAt(dist);ripples.push({x:W*.5+side*u*W*.22,y:y0+(y1-y0)*u*.55,r:2,max:18+u*10,a:.55})}}
+  if(pulling&&dist>4&&!troll){dist=Math.max(4,dist-2.2*G('reel').sp*dt);
    const wx=Math.max(0,Math.min(MW,cdir.px+cdir.dx*dist)),wy=Math.max(3,cdir.dy*dist);spot={x:wx,y:wy,d:+depthAt(wx,wy).toFixed(1),lx:wx-cdir.px};
    if(Math.random()<dt*4)ripples.push({x:fx,y:yAt(dist),r:1,max:10,a:.5});
    if(phase==='nib'||phase==='bite'){phase='wait';fish=null;sink=0;ev=t+rnd(3,7);mainBtn('FERRA');msg('Hai spaventato il pesce',1.3)}}
@@ -2785,7 +2813,7 @@ function update(dt){
   if(onShore&&!landAt(fx,yAt(dist))){onShore=false;ev=t+rnd(3,8)/activity(now());ripples.push({x:fx,y:yAt(dist),r:2,max:20,a:.7});stateText('Esca in acqua: aspetta che abbocchi…')}
   if(Lc().cur&&cast&&phase!=='bite'){const mx=cast.x1+W*.2;if(fx<mx){fx=Math.min(mx,fx+dt*W*.012*Lc().cur*(save.acc.waders?.6:1));baseX=fx}else if(!curMsg){curMsg=1;stateText('La corrente ha portato giù l\'esca: ritira e rilancia a monte')}}
   if(t>=ev&&hasBait){
-   if(phase==='wait'){const ac=activity(now())*(save.acc.eco&&Lc().water==='s'&&Lc().dmax>=12?1.25:1)*(save.acc.palo&&Lc().water==='s'&&Lc().dmax<=3?1.3:1);if(Math.random()<Math.min(.7,.22/ac))ev=t+rnd(3,7)/ac;else{fish=pickFish();if(!fish)ev=t+rnd(3,7)/ac;else{phase='nib';nib=fish.k==='orata'?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*3);ev=t+.2}}}
+   if(phase==='wait'){const ac=activity(now())*(save.acc.eco&&Lc().water==='s'&&Lc().dmax>=12?1.25:1)*(save.acc.palo&&Lc().water==='s'&&Lc().dmax<=3?1.3:1)*(troll?1.3*(save.acc.divergenti?1.25:1):1);if(Math.random()<Math.min(.7,.22/ac))ev=t+rnd(3,7)/ac;else{fish=pickFish();if(!fish)ev=t+rnd(3,7)/ac;else{phase='nib';nib=troll?0:fish.k==='orata'?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*3);ev=t+.2}}}
    else if(phase==='nib'){if(nib>0){nib--;sink=4;ripples.push({x:fx,y:yAt(dist),r:1,max:14,a:.6});ev=t+rnd(.7,1.4);stateText('Qualcosa tocca…')}else{phase='bite';sink=16;ripples.push({x:fx,y:yAt(dist),r:2,max:30,a:.9});burst(fx,yAt(dist),10,(3/Math.max(3,dist))**.4*.7);ev=t+(fish.k==='orata'?1:1.3)*(tod(now())==='n'&&!save.acc.starlight?(save.acc.frontale?.8:.6):1)*(save.acc.galle?1.3:1)*(save.acc.avvisatore&&(G('rod').feed||G('rod').ty==='carp')?1.4:1)*(save.acc.polar&&tod(now())==='d'?1.15:1);vib(150);SFX.bite();msg('ABBOCCATO!',1.3);mainBtn('FERRA',true);stateText('Ferra adesso!')}}
    else if(phase==='bite'){phase='wait';fish=null;hasBait=false;sink=0;ev=Infinity;useBait();mainBtn('FERRA');msg("Ti ha mangiato l'esca",1.8);stateText('Niente esca: ritira e rilancia')}
   }
@@ -2793,7 +2821,7 @@ function update(dt){
  if(st==='fight'){
   const f=fish,sp=f.sp,rl=G('reel'),gm=gearMax();
   if(run>0)run-=dt;else if(Math.random()<dt*.25*sp.str){run=f.k==='leccia'||f.kg>15?rnd(2.5,5):rnd(1,2.5);if(f.kg>.8)msg('Fuga!',1)}
-  const kgE=f.kg<=30?f.kg:30+(f.kg-30)*.25,pull=lastPull=(kgE*sp.str*1.2+.05)*(save.acc.cintura&&f.kg>15?.85:1)*(save.acc.guantig&&run>0?.92:1)/gm*(.35+.65*f.sta)*(.75+.25*Math.sin(t*3+f.ph))*(run>0?1.7:1);
+  const kgE=f.kg<=30?f.kg:30+(f.kg-30)*.25,pull=lastPull=(kgE*sp.str*1.2+.05)*(save.acc.cintura&&f.kg>15?.85:1)*(save.acc.sedia&&f.kg>50&&BOATS.includes(Lc().area)?.8:1)*(save.acc.guantig&&run>0?.92:1)/gm*(.35+.65*f.sta)*(.75+.25*Math.sin(t*3+f.ph))*(run>0?1.7:1);
   let target;
   if(reel){target=22+pull*70;dist-=Math.max(.4,3.2-pull*2.4)*rl.sp*dt}
   else{target=Math.min(90,pull*30*Math.sqrt(rl.drag/3));dist+=pull*2.2*Math.sqrt(3/rl.drag)*dt}
@@ -3617,7 +3645,7 @@ function renderGear(){
  h+=Object.keys(CATN).map(c=>'<div class="glab">'+CATN[c]+'</div><div class="chips">'+GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,gw))).map(it=>'<button data-c="'+c+'" data-i="'+it.id+'" class="'+(save.eq[c]===it.id?'on':'')+'">'+it.n+'</button>').join('')+'</div>').join('');
  {const eb=Object.keys(BAITS).filter(k=>(nb(k)>0||k===save.bait)&&okW(BAITS[k].wt,gw)),bb=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>';
  h+='<div class="glab">Esca</div><div class="chips">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([w,n])=>{const l=eb.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===(Lc().water==='s'?'s':'d')));return l.length?'<span class="bgl">'+n+'</span>'+l.map(bb).join(''):''}).join('')+'</div>';}
- h+='<div class="glab">Accessori</div><div class="chips">'+(['guadino','raffio','cintura','palo','guantig','waders','starlight','frontale','polar','pinza','avvisatore','eco','galle','fionda','nassa'].filter(k=>save.acc[k]).map(k=>'<button class="on" disabled>'+GEAR.acc.find(x=>x.id===k).n+'</button>').join('')+(save.acc.cavetto?'<button data-cav="1" class="'+(save.acc.cavOn?'on':'')+'">Cavetto d\'acciaio '+(save.acc.cavOn?'montato':'smontato')+'</button>':'')+'<button disabled>Pastura: '+save.pastura+'</button>')+'</div>';
+ h+='<div class="glab">Accessori</div><div class="chips">'+(['guadino','raffio','cintura','guardiano','divergenti','sedia','palo','guantig','waders','starlight','frontale','polar','pinza','avvisatore','eco','galle','fionda','nassa'].filter(k=>save.acc[k]).map(k=>'<button class="on" disabled>'+GEAR.acc.find(x=>x.id===k).n+'</button>').join('')+(save.acc.cavetto?'<button data-cav="1" class="'+(save.acc.cavOn?'on':'')+'">Cavetto d\'acciaio '+(save.acc.cavOn?'montato':'smontato')+'</button>':'')+'<button disabled>Pastura: '+save.pastura+'</button>')+'</div>';
  h+='<div class="glab">Profondità esca</div><div class="chips">'+DEPTHS.map((v,i)=>'<button data-d="'+i+'" class="'+(i===save.bd?'on':'')+'">'+(v==='fondo'?'Sul fondo':v+' m')+'</button>').join('')+'</div>';
  if(!ok)h+='<p style="color:#ff9a7a;font-size:15px">La canna o l\'esca montate non sono da '+WN[gw]+': scegline una qui sopra.</p>';
  {const W=save.wear||(save.wear={line:0,hook:0,reel:0}),lp=Math.max(3,Math.round(G('line').p*.3)),bar=v=>'<div class="pbar" style="margin:3px 0"><i style="width:'+Math.round((1-v)*100)+'%;background:'+(v>.6?'#e66':v>.3?'#fb3':'#6c6')+'"></i></div>';
