@@ -50,6 +50,8 @@ body:has(#menu.on) .ui,body:has(#menu.on) #main{opacity:0;pointer-events:none!im
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:16px;font-weight:600}
 .chips button.on{background:#fff;color:#0b1520}
+
+.tleg{font-size:13px;opacity:.95;margin:2px 0 6px;line-height:1.5}
 #baitp .panel{width:min(560px,94vw);max-height:92vh;overflow-y:auto;padding:12px 18px;background:rgba(10,22,34,.94)}
 #state{position:absolute;left:236px;right:128px;top:56px;padding:8px 18px;border-radius:22px;font-size:18px;font-weight:600;color:var(--gold);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #msg{position:absolute;left:50%;top:17%;transform:translateX(-50%);font-size:clamp(26px,7vh,46px);font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.7);white-space:nowrap;opacity:0;transition:opacity .25s}
@@ -2579,9 +2581,28 @@ function pressF(d){const tr=presTr(d),p=pres(d);return (tr<=-2?1.35:tr<-.8?1.15:
 function windF(d){const k=wind(d).kmh;return Lc().water==='d'&&!Lc().far&&Lc().cur?1:k>=10&&k<=25?1.12:k>35?.8:1}
 function presTxt(d){const tr=presTr(d);return Math.round(pres(d))+' hPa '+(tr<=-.8?'↓ in calo':tr>=.8?'↑ in salita':'→ stabile')}
 // pesci che imparano: punto + esca usati spesso
-const wKey=()=>save.loc+'|'+(save.post||0)+'|'+save.bait;
-function wN(e){return e?Math.max(0,e.n-(save.clock-e.t)/864e5*2):0}
-function wary(){const n=wN((save.wary||{})[wKey()]);return Math.max(.35,1/(1+.13*n))}
+const wKey=k=>save.loc+'|'+(save.post||0)+'|'+(k||save.bait);
+function wN(e){return e?Math.max(0,e.n-(save.clock-e.t)/36e5*.35):0}
+function waryK(k){const n=wN((save.wary||{})[wKey(k)]);return Math.max(.3,1/(1+.16*n))}
+function wary(){return waryK(save.bait)}
+/* consigli a colori: rosso ottima, arancione buona, giallo così così, bianco poco adatta */
+const TCOL=['#ff4a4a','#ff9a2e','#ffd84a','#e8e8e8'],TNAME=['ottima','buona','così così','poco adatta'];
+function areaFishW(){const L=Lc(),m=now().getMonth(),o={},T=inTour(),sp=T&&T.sp;(L.fish||[]).forEach(f=>{if(!FISH[f]||(sp&&!sp.includes(f)))return;const se=SEAS[f];o[f]=se&&se.m?se.m[m]:1});return o}
+function baitBase(k){const b=BAITS[k],L=Lc();if(!b||!okW(b.wt,L.water==='s'?'s':'d'))return 0;const A=areaFishW();let v=0;for(const f in A)v+=(b.w&&b.w[f]||0)*A[f];return v}
+let _bmx={k:'',v:1};
+function baitMax(){const T=inTour(),key=save.loc+'|'+now().getMonth()+'|'+(T&&T.sp?T.sp.join():'');if(_bmx.k!==key){_bmx={k:key,v:Math.max(1e-6,...Object.keys(BAITS).map(baitBase))}}return _bmx.v}
+const baitScore=k=>baitBase(k)*waryK(k)/baitMax();
+const tierOf=r=>r>=.72?0:r>=.42?1:r>=.18?2:3;
+function tierStyle(r){const t=tierOf(r);return' style="box-shadow:inset 5px 0 0 '+TCOL[t]+';border-color:'+TCOL[t]+(t<3?'':'55')+'" title="'+TNAME[t]+'"'}
+const TLEG='<b style="color:#ff4a4a">● ottima</b> <b style="color:#ff9a2e">● buona</b> <b style="color:#ffd84a">● così così</b> <b style="color:#e8e8e8">● poco adatta</b>';
+function targetKg(){const A=areaFishW();let s=0,w=0;for(const f in A){const k=FISH[f].kg;s+=(k[0]+(k[1]-k[0])*.45)*A[f];w+=A[f]}return w?s/w:2}
+function gearScore(c,it){const L=Lc(),K=Math.max(.3,targetKg()),wt=L.water==='s'?'s':'d',band=r=>r<.35?.1:r<.7?.5:r<=4?1:r<=9?.55:.25;
+ if(c==='rod'){if(!okW(it.w,wt))return 0;let v=band(it.kg/K);const riv=L.cur&&!L.far,trout=(L.fish||[]).some(f=>['trota','fario','temolo','marmorata','salmone','salpino','salmerino'].includes(f));
+  if(BOATS.includes(L.area))v*=['bigg','traina','bolentino','vert','eging','spin'].includes(it.ty)?1.1:.75;else if(['bigg','traina','bolentino'].includes(it.ty))v*=.55;
+  if(it.fly)v*=riv&&trout?1.15:L.water==='s'&&!BOATS.includes(L.area)?.8:.7;if(it.trout&&trout)v*=1.1;return Math.min(1,v)}
+ if(c==='reel')return band((it.drag||5)/K);
+ if(c==='line')return band((it.kg||5)/K);
+ if(c==='hook')return K>=(it.min||0)&&K<=(it.max||99)?1:K>=(it.min||0)*.5&&K<=(it.max||99)*2?.5:.15;return 1}
 function addWary(){save.wary=save.wary||{};const k=wKey();save.wary[k]={n:wN(save.wary[k])+1,t:save.clock};const ks=Object.keys(save.wary);if(ks.length>150){ks.sort((a,b)=>save.wary[a].t-save.wary[b].t).slice(0,ks.length-150).forEach(k=>delete save.wary[k])}}
 const turbid=d=>Lc().water==='d'&&[12,24,36].some(h=>weather(new Date(+d-h*36e5))==='pioggia');
 const castMax=()=>Math.round(G('rod').cast*(wind(now()).kmh>30&&!G('rod').pole?.75:1));
@@ -2706,8 +2727,8 @@ $('tspd').addEventListener('click',()=>{trollSpd=trollSpd%3+1;hud();stateText('V
 $('back').addEventListener('click',()=>{troll=0;if(st==='waiting'){if(!hasBait)useBait();st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
 let fBW=null;
 function renderBait(){
- const ks=Object.keys(BAITS).filter(k=>nb(k)>0||k===save.bait),bt=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>',w0=Lc().water==='s'?'s':'d',grp=[[w0],[w0==='s'?'d':'s']].map(([w])=>[w,ks.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===w0))]).filter(g=>g[1].length);
- $('blist').innerHTML=grp.map(([w,l])=>'<span class="bgl">'+(w==='s'?'Acqua salata':'Acqua dolce')+'</span>'+l.map(bt).join('')).join('')||'<span>Niente esche: comprale al negozio</span>';
+ const ks=Object.keys(BAITS).filter(k=>nb(k)>0||k===save.bait).sort((a,b)=>baitScore(b)-baitScore(a)),bt=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'"'+tierStyle(baitScore(k))+'>'+BAITS[k].n+' ('+nb(k)+')'+(waryK(k)<.9?' 👀':'')+'</button>',w0=Lc().water==='s'?'s':'d',grp=[[w0],[w0==='s'?'d':'s']].map(([w])=>[w,ks.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===w0))]).filter(g=>g[1].length);
+ $('blist').innerHTML='<div class="tleg">Consigli per '+Lc().an+': '+TLEG+(Object.keys(save.wary||{}).some(k=>k.startsWith(save.loc+'|'+(save.post||0)+'|')&&wN(save.wary[k])>.5)?'<br>👀 = i pesci di questo punto la conoscono: perde colore, poi col tempo torna buona':'')+'</div>'+grp.map(([w,l])=>'<span class="bgl">'+(w==='s'?'Acqua salata':'Acqua dolce')+'</span>'+l.map(bt).join('')).join('')||'<span>Niente esche: comprale al negozio</span>';
  $('dlist').innerHTML=DEPTHS.map((v,i)=>'<button data-d="'+i+'" class="'+(i===save.bd?'on':'')+'">'+(v==='fondo'?'Sul fondo':v+' m')+'</button>').join('');
  $('bpast').textContent='Lancia pastura ('+save.pastura+')'+pastInfo();$('bpast').disabled=save.pastura<=0;
 }
@@ -2791,6 +2812,7 @@ function renderShop(){
  $('ssum').textContent='La tua attrezzatura regge '+gearMax()+' kg (il pezzo più debole tra canna e filo) · lancio fino a '+G('rod').cast+' m';
  $('tabs').innerHTML=TABS.map(([k,n])=>'<button data-t="'+k+'" class="'+(k===tab?'on':'')+'">'+n+'</button>').join('');
  if(tab==='acc'||tab==='bait')$('sfilt').innerHTML='';
+ if(tab!=='acc')$('ssum').innerHTML=$('ssum').textContent+'<br><span style="font-size:13px">Colori per '+Lc().an+': '+TLEG+'</span>';
  if(tab==='acc'){
   $('slist').innerHTML=GEAR.acc.map(it=>{const own=it.id==='pastura'?false:!!save.acc[it.id];
    const btn=it.id==='pastura'?'<button class="btn pri" data-a="buy" data-i="pastura"'+(save.coins<it.p?' disabled':'')+'>'+it.q+' pz · '+it.p+' €</button>':own?(it.id==='cavetto'?'<button class="btn" data-a="tog" data-i="cavetto">'+(save.acc.cavOn?'Togli':'Monta')+'</button>':'<span style="opacity:.7">Ce l\'hai</span>'):(it.lv||1)>LVL()?'<button class="btn" disabled>Livello '+it.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+it.id+'"'+(save.coins<it.p?' disabled':'')+'>Compra · '+it.p+' €</button>';
@@ -2801,7 +2823,7 @@ function renderShop(){
   const bw=fBW||Lc().water||'d';
   $('sfilt').innerHTML='<div class="tabs fl">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([k,n])=>'<button data-bw="'+k+'" class="'+(k===bw?'on':'')+'">'+n+'</button>').join('')+'</div>';
   $('slist').innerHTML='<div class="cath"><b>'+(bw==='s'?'Esche per acqua salata':'Esche per acqua dolce')+'</b><span>'+(bw==='s'?'mare, laguna e pesca in barca':'fiumi, laghi e torrenti')+'</span></div>'+Object.keys(BAITS).filter(k=>BAITS[k].wt===bw||BAITS[k].wt==='e').map(k=>{const b=BAITS[k],cur=k===save.bait;
-   return'<div class="it'+(cur?' cur':'')+'"><div><b>'+b.n+'</b><small>'+WN[b.wt]+' · '+BAITDESC[k]+' · ne hai '+nb(k)+'</small></div>'+
+   return'<div class="it'+(cur?' cur':'')+'"'+tierStyle(baitScore(k))+'><div><b>'+b.n+'</b><small>'+WN[b.wt]+' · '+BAITDESC[k]+' · ne hai '+nb(k)+'</small></div>'+
    (nb(k)>0&&!cur?'<button class="btn" data-a="use" data-i="'+k+'">Usa</button>':'')+
    ((b.lv||1)>LVL()?'<button class="btn" disabled>Livello '+b.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+k+'"'+(save.coins<b.p?' disabled':'')+'>'+b.q+' pz · '+b.p+' €</button>')+'</div>'}).join('');
   return;
@@ -2811,11 +2833,12 @@ function renderShop(){
   const K=FKEY[tab],ty=fT[tab]||'tutte',br=fB[tab]||'tutte',TN=FNAMES[tab];
   const brs=[...new Set(GEAR[tab].filter(r=>!K||ty==='tutte'||r[K]===ty).map(r=>r.br))].sort((a,b)=>a==='Generica'?-1:b==='Generica'?1:a.localeCompare(b));
   $('sfilt').innerHTML=(K?'<div class="tabs fl">'+[['tutte','Tutti i tipi'],...Object.keys(TN).map(k=>[k,TN[k]])].map(([k,n])=>'<button data-ty="'+k+'" class="'+(k===ty?'on':'')+'">'+n+'</button>').join('')+'</div>':'')+'<div class="tabs fl">'+[['tutte','Tutte le marche'],...brs.map(b=>[b,b])].map(([k,n])=>'<button data-br="'+k+'" class="'+(k===br?'on':'')+'">'+n+'</button>').join('')+'</div>';
+  $('sfilt').innerHTML+='<div class="tleg">Colori per '+Lc().an+': '+TLEG+'</div>';
   list=GEAR[tab].filter(r=>(!K||ty==='tutte'||r[K]===ty)&&(br==='tutte'||r.br===br)).sort((a,b)=>(a.lv||1)-(b.lv||1)||a.p-b.p);
  }
  const rowOf=it=>{const own=save.own[tab].includes(it.id),cur=save.eq[tab]===it.id;
   const btn=cur?'':own?'<button class="btn" data-a="use" data-i="'+it.id+'">Usa</button>':(it.lv||1)>LVL()?'<button class="btn" disabled>Livello '+it.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+it.id+'"'+(save.coins<it.p?' disabled':'')+'>Compra · '+it.p+' €</button>';
-  return'<div class="it'+(cur?' cur':'')+'"><div><b>'+it.n+'</b><small>'+((save.won||[]).includes(it.id)?'🏆 Vinto in gara · ':'')+(it.w?WN[it.w]+' · ':'')+it.d+' · '+stats(tab,it)+'</small></div>'+btn+'</div>'};
+  return'<div class="it'+(cur?' cur':'')+'"'+(CATN[tab]?tierStyle(gearScore(tab,it)):'')+'><div><b>'+it.n+'</b><small>'+((save.won||[]).includes(it.id)?'🏆 Vinto in gara · ':'')+(it.w?WN[it.w]+' · ':'')+it.d+' · '+stats(tab,it)+'</small></div>'+btn+'</div>'};
  if(FKEY[tab]===undefined){$('slist').innerHTML=list.map(rowOf).join('');return}
  const L=LVL();let h='';GCATS.forEach(([l0,cn],ci)=>{const its=list.filter(it=>gcat(it.lv)===ci);if(!its.length)return;const open=L>=l0,mine=its.filter(it=>save.own[tab].includes(it.id)),nx=GCATS[ci+1];
   h+='<div class="cath'+(open?'':' lock')+'"><b>'+(open?'':'🔒 ')+cn+'</b><span>'+(open?'livelli '+l0+(nx?'–'+(nx[0]-1):'+'):'si sblocca al livello '+l0)+' · '+its.length+' articoli</span></div>';
@@ -3479,8 +3502,8 @@ function npcPlan(d,t){const key=dkey(d)+'|'+tId(t);if(NPLAN[key])return NPLAN[ke
  if(t.champ&&t.champ.mates){t.champ.mates.forEach(mn=>{const ri=names.indexOf(mn);if(ri<0)return;const want=Math.floor(seeded(b+ri*1.9)*N*.75),cur=ord.indexOf(want);if(cur>=0&&cur!==ri){const tmp=ord[ri];ord[ri]=want;ord[cur]=tmp}})}
  {const rv=names.map((n,i)=>RIV.some(r=>r.n===n)?i:-1).filter(i=>i>=0);rv.forEach((ri,j)=>{const want=Math.min(N-1,j+Math.floor(seeded(b+ri)*3)),cur=ord.indexOf(want);if(cur>=0){const tmp=ord[ri];ord[ri]=want;ord[cur]=tmp}})}
  const SI=secInfo(d,t);
- const plan=names.map((n,i)=>{const fin=Math.max(t.r[0]*.5,P*fs[ord[i]]),nc=5+Math.floor(seeded(b+i*5.1)*10),ev=[];
-  for(let j=0;j<nc;j++)ev.push({t:Math.pow(seeded(b+i*7.7+j*1.31),.9),w:.3+1.4*seeded(b+i*3.9+j*2.17)});ev.sort((a,c)=>a.t-c.t);
+ const plan=names.map((n,i)=>{const fin=Math.max(t.r[0]*.5,P*fs[ord[i]]),nc=t.m==='max'?5+Math.floor(seeded(b+i*5.1)*10):12+Math.floor(seeded(b+i*5.1)*16),ev=[];
+  for(let j=0;j<nc;j++)ev.push(t.m==='max'?{t:Math.pow(seeded(b+i*7.7+j*1.31),.9),w:.3+1.4*seeded(b+i*3.9+j*2.17)}:{t:Math.min(.995,(j+seeded(b+i*7.7+j*1.31))/nc),w:.55+.9*seeded(b+i*3.9+j*2.17)});ev.sort((a,c)=>a.t-c.t);
   if(t.m==='max'){const top=Math.floor(seeded(b+i*8.3)*nc);ev.forEach((e,j)=>e.w=j===top?fin:fin*(.35+.55*seeded(b+i*9.1+j)))}else{const S=ev.reduce((a,e)=>a+e.w,0);ev.forEach(e=>e.w=e.w/S*fin)}
   const sec=SI.S>1?(t.champ&&t.champ.secm&&t.champ.secm[n]!=null?t.champ.secm[n]:(i+Math.floor(seeded(b+77)*SI.S))%SI.S):0;if(SI.S>1){const q=SI.q[sec];ev.forEach(e=>e.w*=q)}
   return{n,fin:+(fin*(SI.S>1?SI.q[sec]:1)).toFixed(2),ev,sec}});
@@ -3517,7 +3540,7 @@ function raceLive(td,t){const d=now(),f=tFrac(d,t),T=save.tour,cur=npcScores(td,
  if(T.lr&&rk!==T.lr&&st!=='fight'&&performance.now()>rcMsgT){rcMsgT=performance.now()+9000;
   if(rk<T.lr)msg(rk===1?'🥇 Sei passato in testa alla gara!':'📈 Sali al '+rk+'° posto!',2.4);
   else{const who=mysec.filter(x=>x.n!=='Tu'&&x.v>v).sort((a,b)=>a.v-b.v)[0];msg('📣 '+(who?who.n:'Un avversario')+' ti supera! Sei '+rk+'°',2.4)}}
- else if(T.lf!=null&&performance.now()>rcMsgT&&st!=='fight'){const pl=npcPlan(td,t);for(const x of pl){const e=x.ev.find(e=>e.t>T.lf&&e.t<=f&&e.w>x.fin*(t.m==='max'?.95:.22));if(e){rcMsgT=performance.now()+12000;msg('📣 '+x.n+(t.m==='max'?' ha preso un pesce da '+e.w.toFixed(2)+' kg!':' ha preso un bel pesce: +'+e.w.toFixed(2)+' kg'),2.4);break}}}
+ else if(T.lf!=null&&performance.now()>rcMsgT&&st!=='fight'){const pl=npcPlan(td,t);for(const x of pl){const e=x.ev.find(e=>e.t>T.lf&&e.t<=f&&e.w>x.fin*(t.m==='max'?.95:.105));if(e){rcMsgT=performance.now()+12000;msg('📣 '+x.n+(t.m==='max'?' ha preso un pesce da '+e.w.toFixed(2)+' kg!':' ha preso un bel pesce: +'+e.w.toFixed(2)+' kg'),2.4);break}}}
  T.lr=rk;T.lf=f;
  const S=RA.si.S,gap=meR.sp===1?' · +'+(v-ld.v).toFixed(2)+' kg':' · al 1° '+(S>1?'del settore ':'')+'mancano '+(ld.v-v).toFixed(2)+' kg';
  return(t.m==='max'?'Gara (pesce più grande): ':'Gara (peso totale): ')+v.toFixed(2)+' kg'+(S>1?' · Settore '+SECL[meR.sec]+': '+meR.sp+'° · assoluto '+rk+'°':' · '+rk+'°')+gap+' · fino alle '+fmtH(t.h1)}
@@ -3789,8 +3812,9 @@ function renderGear(){
  const ok=okW(G('rod').w,gw)&&okW(BAITS[save.bait].wt,gw);
  $('gsum').textContent='Regge '+gearMax()+' kg · lancio '+G('rod').cast+' m';
  let h='<div class="chips" style="margin-bottom:4px"><button data-w="s" class="'+(gw==='s'?'on':'')+'">Acqua salata</button><button data-w="d" class="'+(gw==='d'?'on':'')+'">Acqua dolce</button></div>';
- h+=Object.keys(CATN).map(c=>'<div class="glab">'+CATN[c]+'</div><div class="chips">'+GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,gw))).map(it=>'<button data-c="'+c+'" data-i="'+it.id+'" class="'+(save.eq[c]===it.id?'on':'')+'">'+it.n+'</button>').join('')+'</div>').join('');
- {const eb=Object.keys(BAITS).filter(k=>(nb(k)>0||k===save.bait)&&okW(BAITS[k].wt,gw)),bb=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'">'+BAITS[k].n+' ('+nb(k)+')</button>';
+ h+='<div class="tleg">Consigli per '+Lc().an+': '+TLEG+'</div>';
+ h+=Object.keys(CATN).map(c=>'<div class="glab">'+CATN[c]+'</div><div class="chips">'+GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,gw))).sort((a,b)=>gearScore(c,b)-gearScore(c,a)).map(it=>'<button data-c="'+c+'" data-i="'+it.id+'" class="'+(save.eq[c]===it.id?'on':'')+'"'+tierStyle(gearScore(c,it))+'>'+it.n+'</button>').join('')+'</div>').join('');
+ {const eb=Object.keys(BAITS).filter(k=>(nb(k)>0||k===save.bait)&&okW(BAITS[k].wt,gw)),bb=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'"'+tierStyle(baitScore(k))+'>'+BAITS[k].n+' ('+nb(k)+')</button>';
  h+='<div class="glab">Esca</div><div class="chips">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([w,n])=>{const l=eb.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===(Lc().water==='s'?'s':'d')));return l.length?'<span class="bgl">'+n+'</span>'+l.map(bb).join(''):''}).join('')+'</div>';}
  h+='<div class="glab">Accessori</div><div class="chips">'+(['guadino','raffio','cintura','guardiano','divergenti','sedia','palo','guantig','waders','starlight','frontale','polar','pinza','avvisatore','eco','galle','fionda','nassa'].filter(k=>save.acc[k]).map(k=>'<button class="on" disabled>'+GEAR.acc.find(x=>x.id===k).n+'</button>').join('')+(save.acc.cavetto?'<button data-cav="1" class="'+(save.acc.cavOn?'on':'')+'">Cavetto d\'acciaio '+(save.acc.cavOn?'montato':'smontato')+'</button>':'')+'<button disabled>Pastura: '+save.pastura+'</button>')+'</div>';
  h+='<div class="glab">Profondità esca</div><div class="chips">'+DEPTHS.map((v,i)=>'<button data-d="'+i+'" class="'+(i===save.bd?'on':'')+'">'+(v==='fondo'?'Sul fondo':v+' m')+'</button>').join('')+'</div>';
