@@ -2832,8 +2832,9 @@ function trollStart(){if(st!=='idle')return;const b=BAITS[save.bait];if(!b||!b.t
 function trollStop(){if(!troll)return;troll=0;if(st==='waiting')$('back').click();hud()}
 let fc=null;
 const flyM=()=>(1-Math.cos(2*Math.PI*fc.t/1.3))/2*100;
-function flyTap(){const m=flyM(),q=Math.max(0,1-Math.min(m,100-m)/28);fc.q.push(q);fc.k++;
- if(q<.15){$('power').classList.remove('on');st='idle';fc=null;msg('Parrucca! La coda si è aggrovigliata',2);stateText('Fuori tempo: tocca quando il pallino è alle estremità. Riprova');SFX&&SFX.bite&&0;return}
+function cancelFly(txt){if(st!=='flycast')return;st='idle';fc=null;$('power').classList.remove('on');mainBtn('LANCIA');hud();if(txt)msg(txt,2.6);stateText('Tieni premuto LANCIA')}
+function flyTap(){const m=flyM(),q=Math.max(0,1-Math.min(m,100-m)/28);fc.q.push(q);fc.k++;fc.lt=fc.t;
+ if(q<.15){cancelFly('Parrucca! La coda si è aggrovigliata: tocca quando il pallino è in fondo alla barra');return}
  msg(q>.75?'Perfetto!':q>.45?'Buono':'Un po’ fuori tempo',.7);
  if(fc.k>=4){const a=fc.q.reduce((x,y)=>x+y,0)/fc.q.length;power=Math.round(25+75*a);fc=null;doCast();if(a>.8)msg('Posata perfetta!',1.2)}}
 function doCast(){
@@ -2933,6 +2934,7 @@ function update(dt){
  if(st==='landing'&&t-landT>.95){st='catch';showCard()}
  SFX.tick(dt,{water:Lc().water,wx:wxNow,t,fight:st==='fight',reel,drag:st==='fight'&&!reel&&lastPull>.3,speed:G('reel').sp,night:tod(now())==='n',menu:$('menu').classList.contains('on')});
  if(msgT&&t>msgT){$('msg').classList.remove('on');msgT=0}
+ if(st==='flycast'&&fc&&fc.t-(fc.lt||0)>3.2){cancelFly('Lancio annullato: con la canna da mosca tocca LANCIA 4 volte, quando il pallino arriva in fondo alla barra')}
  if(st==='flycast'&&fc){fc.t+=dt;const m=flyM();$('pw').style.width=m+'%';$('dist').textContent=(fc.k<3?'Falso lancio '+(fc.k+1)+'/3':'Posa!')+(m<12||m>88?' · ORA!':'')}
  if(st==='charging'){power+=pdir*dt*80;if(power>=100){power=100;pdir=-1}if(power<=0){power=0;pdir=1}$('pw').style.width=power+'%';$('dist').textContent='Lancio: '+(4+power/100*(G('rod').cast-4)).toFixed(0)+' m'}
  if(st==='flying'){cast.t+=dt;const p=Math.min(1,cast.t/.9);fx=cast.x0+(cast.x1-cast.x0)*p;fy=cast.y0+(cast.y1-cast.y0)*p-Math.sin(p*Math.PI)*H*.22;if(p>=1)landed()}
@@ -4057,6 +4059,7 @@ $('scopy').addEventListener('click',()=>{const v=$('scode').value;try{navigator.
 $('sload').addEventListener('click',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('sin').value.trim()))));if(typeof o!=='object'||o.coins==null)throw 0;localStorage.setItem('pescaLaguna',JSON.stringify(o));$('smsg').textContent='Salvataggio caricato: riapro il gioco…';setTimeout(()=>location.reload(),600)}catch(e){$('smsg').textContent='Codice non valido: controlla di averlo incollato tutto.'}});
 $('sclose2').addEventListener('click',()=>$('savep').classList.remove('on'));
 $('m-snd').textContent='Suoni: '+(SFX.on?'sì':'no');
+$('tools').addEventListener('pointerdown',()=>cancelFly(),true);
 cv.addEventListener('pointerdown',e=>{if(obsMode&&st==='idle'){e.preventDefault();obsTap(e.clientX,e.clientY)}});
 $('m-obs').addEventListener('click',()=>{obsMode=!obsMode;$('m-obs').textContent=obsMode?'Segna ostacoli: sì':'Segna ostacoli';if(obsMode){$('menu').classList.remove('on');hud();msg('Tocca la foto dove c’è un palo, una barca o un sasso: diventa un ostacolo. Ritocca per toglierlo. Per finire: Menu › Segna ostacoli',4.5)}});
 $('m-snd').addEventListener('click',()=>{SFX.init();$('m-snd').textContent='Suoni: '+(SFX.toggle()?'sì':'no')});
