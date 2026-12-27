@@ -3125,7 +3125,7 @@ function drawLineAndFloat(p){
 
 const rcv=document.createElement('canvas'),rg=rcv.getContext('2d');
 function drawRod(p){
- const d0=Math.min(2,window.devicePixelRatio||1);if(rcv.width!==cv.width||rcv.height!==cv.height){rcv.width=cv.width;rcv.height=cv.height}
+ const d0=cv.width/W;if(rcv.width!==cv.width||rcv.height!==cv.height){rcv.width=cv.width;rcv.height=cv.height}
  const g=rg;g.setTransform(d0,0,0,d0,0,0);g.clearRect(0,0,W,H);
  const S=H/340,bx=W*.68,by=H*1.06,mx=(bx+p.x)/2,my=(by+p.y)/2,dx=p.x-bx,dy=p.y-by,l=Math.hypot(dx,dy);
  let nx=-dy/l,ny=dx/l;if(ny<0){nx=-nx;ny=-ny}
