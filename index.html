@@ -3866,11 +3866,26 @@ if(!Array.isArray(save.mont))save.mont=[null,null,null];
 const CATN={rod:'Canna',reel:'Mulinello',line:'Filo',hook:'Amo'};
 function dlab(i){const v=DEPTHS[i];return v==='fondo'?'sul fondo':v+' m'}
 let gw='s';
+const GICO={rod:'🎣',reel:'⚙️',line:'🧵',hook:'🪝'};
+function gStat(c,it){return c==='rod'?'regge '+it.kg+' kg, lancio '+it.cast+' m':c==='reel'?'frizione '+it.drag+' kg':c==='line'?'regge '+it.kg+' kg':c==='hook'?'pesci da '+it.min+' a '+it.max+' kg':''}
+const tDot=r=>'<b style="color:'+TCOL[tierOf(r)]+'">●</b>';
+function gearAdvice(){const L=Lc(),wt=L.water==='s'?'s':'d',K=targetKg(),A=areaFishW(),mx=Math.max(...Object.keys(A).filter(f=>A[f]>.3).map(f=>FISH[f].kg[1]),0);
+ let h='<div class="mcard" style="margin:4px 0 8px"><b>Per '+L.an+'</b><p style="font-size:13px;margin:2px 0 6px">Pesci di qui: di solito intorno a '+K.toFixed(K<2?1:0)+' kg'+(mx?', i più grossi fino a '+Math.round(mx)+' kg':'')+'</p>';
+ for(const c of Object.keys(CATN)){const cur=G(c),sc=gearScore(c,cur),own=GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,wt)));
+  const bo=own.slice().sort((a,b)=>gearScore(c,b)-gearScore(c,a)||a.p-b.p)[0],shop=GEAR[c].filter(it=>!save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,wt))).sort((a,b)=>gearScore(c,b)-gearScore(c,a)||a.p-b.p)[0];
+  h+='<div style="font-size:14px;margin:5px 0;line-height:1.45">'+GICO[c]+' <b style="font-size:14px">'+CATN[c]+'</b>: '+tDot(sc)+' '+cur.n+' <small>('+gStat(c,cur)+' · '+TNAME[tierOf(sc)]+')</small>';
+  if(bo&&bo.id!==cur.id&&tierOf(gearScore(c,bo))<tierOf(sc))h+='<br>&nbsp;&nbsp;↳ meglio quella che hai già: '+tDot(gearScore(c,bo))+' <button class="btn" style="padding:2px 10px;min-height:0;font-size:13px" data-c="'+c+'" data-i="'+bo.id+'">'+bo.n+'</button> <small>('+gStat(c,bo)+')</small>';
+  else if(tierOf(sc)===0)h+=' ✅';
+  if(shop&&tierOf(gearScore(c,shop))<tierOf(bo?gearScore(c,bo):0))h+='<br>&nbsp;&nbsp;↳ in negozio: '+tDot(gearScore(c,shop))+' '+shop.n+' <small>('+gStat(c,shop)+' · '+shop.p+' €'+(shop.lv>LVL()?' · dal livello '+shop.lv:'')+')</small>';
+  h+='</div>'}
+ {const b=save.bait,bs=baitScore(b),ob=Object.keys(BAITS).filter(k=>nb(k)>0).sort((a,c)=>baitScore(c)-baitScore(a))[0];
+  h+='<div style="font-size:14px;margin:5px 0;line-height:1.45">🪱 <b>Esca</b>: '+tDot(bs)+' '+BAITS[b].n+' <small>('+TNAME[tierOf(bs)]+(waryK(b)<.9?', i pesci qui la conoscono 👀':'')+')</small>'+(ob&&ob!==b&&tierOf(baitScore(ob))<tierOf(bs)?'<br>&nbsp;&nbsp;↳ meglio: '+tDot(baitScore(ob))+' <button class="btn" style="padding:2px 10px;min-height:0;font-size:13px" data-b="'+ob+'">'+BAITS[ob].n+'</button>':tierOf(bs)===0?' ✅':'')+'</div>'}
+ return h+'<p style="font-size:12px;opacity:.7;margin:4px 0 0">Tocca un nome blu per montarlo subito</p></div>'}
 function renderGear(){
  const ok=okW(G('rod').w,gw)&&okW(BAITS[save.bait].wt,gw);
  $('gsum').textContent='Regge '+gearMax()+' kg · lancio '+G('rod').cast+' m';
  let h='<div class="chips" style="margin-bottom:4px"><button data-w="s" class="'+(gw==='s'?'on':'')+'">Acqua salata</button><button data-w="d" class="'+(gw==='d'?'on':'')+'">Acqua dolce</button></div>';
- h+='<div class="tleg">Consigli per '+Lc().an+': '+TLEG+'</div>';
+ h+='<div class="tleg">Consigli per '+Lc().an+': '+TLEG+'</div>'+gearAdvice();
  h+=Object.keys(CATN).map(c=>'<div class="glab">'+CATN[c]+'</div><div class="chips">'+GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,gw))).sort((a,b)=>gearScore(c,b)-gearScore(c,a)).map(it=>'<button data-c="'+c+'" data-i="'+it.id+'" class="'+(save.eq[c]===it.id?'on':'')+'"'+tierStyle(gearScore(c,it))+'>'+it.n+'</button>').join('')+'</div>').join('');
  {const eb=Object.keys(BAITS).filter(k=>(nb(k)>0||k===save.bait)&&okW(BAITS[k].wt,gw)),bb=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'"'+tierStyle(baitScore(k))+'>'+BAITS[k].n+' ('+nb(k)+')</button>';
  h+='<div class="glab">Esca</div><div class="chips">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([w,n])=>{const l=eb.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===(Lc().water==='s'?'s':'d')));return l.length?'<span class="bgl">'+n+'</span>'+l.map(bb).join(''):''}).join('')+'</div>';}
