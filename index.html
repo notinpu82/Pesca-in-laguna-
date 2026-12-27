@@ -25,12 +25,12 @@
    PICTURE: la foto delle Zattere a tutto schermo, canna e lenza disegnate sopra
    COLOUR and TYPE: vetro scuro blu laguna, oro per i soldi, arancio tramonto per gli allarmi; Barlow Condensed
    LAYOUT: info in alto a sinistra, tensione e tasto grande a destra, una riga di aiuto in basso */
-:root{color-scheme:dark;--glass:rgba(10,22,34,.62);--line:rgba(255,255,255,.2);--gold:#ffc94a;--acc:#ff7a3d;--sea:#1f8fc0}
+:root{color-scheme:dark;--glass:rgba(10,22,34,.74);--line:rgba(255,255,255,.2);--gold:#ffc94a;--acc:#ff7a3d;--sea:#1f8fc0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b1520;overflow:hidden;font-family:'Barlow Condensed',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hud{position:fixed;inset:0;pointer-events:none}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:12px}
 button{font-family:inherit;color:#fff;cursor:pointer;pointer-events:auto}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
@@ -422,7 +422,7 @@ function cloudFor(v,L){const key=v.mask;if(CLOUDS[key])return CLOUDS[key];const 
  for(let i=0;i<40;i++){g.fillStyle='rgba(255,255,255,'+(.08+Math.random()*.1)+')';g.beginPath();g.ellipse(Math.random()*L.iw,Math.random()*L.ih*.22,80+Math.random()*200,15+Math.random()*30,0,0,7);g.fill()}
  g.globalCompositeOperation='destination-in';g.drawImage(m,0,0,L.iw,L.ih);CLOUDS[key]=c;return c}
 let W=0,H=0;
-function resize(){const d=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);$('rot').classList.toggle('on',H>W)}
+function resize(){const d=Math.min(1.5,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);$('rot').classList.toggle('on',H>W)}
 addEventListener('resize',resize);resize();
 const cover=()=>{const l=Lc(),s=Math.max(W/l.iw,H/l.ih)*1.08,pan=[1,0,-1][save.post]||0;return{s,ox:(W-l.iw*s)/2+pan*(l.iw*s-W)/2,oy:(H-l.ih*s)/2}};
 const yHor=()=>{const c=cover(),l=Lc();return c.oy+VW().hor*l.ih*c.s};
@@ -2502,6 +2502,12 @@ const CREDITS=[
 
 let save={xp:0,coins:50,rec:{},bait:'bigattini',loc:'lago',baits:{bigattini:30,mollica:20},own:{rod:['bolo'],reel:['r2'],line:['n18'],hook:['h14','h10']},eq:{rod:'bolo',reel:'r2',line:'n18',hook:'h10'},clock:Date.now(),post:1,bd:2};
 try{const o=JSON.parse(localStorage.getItem('pescaLaguna')||'{}');Object.assign(save,o)}catch(e){}
+/* livelli progressivi: il livello n costa 40+3n punti (all'inizio si sale in fretta, poi sempre più piano) */
+function xpCost(n){return 40+3*n}
+function xpAt(L){return 40*(L-1)+1.5*L*(L-1)}
+function LVL(){let L=Math.max(1,Math.floor((-37+Math.sqrt(1369+6*(save.xp+40)))/3)-1);while(xpAt(L+1)<=save.xp)L++;while(L>1&&xpAt(L)>save.xp)L--;return L}
+function lvFrac(){const L=LVL();return(save.xp-xpAt(L))/xpCost(L)}
+if(!save.xpc){const L=1+Math.floor((save.xp||0)/100),f=((save.xp||0)%100)/100;save.xp=Math.floor(xpAt(L)+f*xpCost(L));save.xpc=1}
 if(!BAITS[save.bait])save.bait='coreano';
 if(!save.dv){if(save.bd===6)save.bd=9;if(save.monts)for(const w in save.monts)for(const m of save.monts[w])if(m&&m.bd===6)m.bd=9;save.dv=1}
 if(!save.acc)save.acc={};
@@ -2509,15 +2515,23 @@ if(!save.monts)save.monts={s:Array.isArray(save.mont)?save.mont:[null,null,null]
 for(const c of['rod','reel','line','hook'])if(!save.own[c])save.own[c]=[];
 if(!save.locv){if(AREAS[save.loc]&&AREAS[save.loc].views.length>1&&save.post){const ck=save.loc+'_'+save.post;if(LOCS[ck])save.loc=ck}save.post=1;save.locv=1}
 if(!save.loc||!LOCS[save.loc])save.loc='lago';
-if(LOCS[save.loc].lv>1+Math.floor(save.xp/100)){save.loc='lago';save.post=1}
+if(LOCS[save.loc].lv>LVL()){save.loc='lago';save.post=1}
 if(!save.baits||typeof save.baits!=='object')save.baits={coreano:20,mollica:20};
 const store=()=>{try{localStorage.setItem('pescaLaguna',JSON.stringify(save))}catch(e){}};
 const G=c=>GEAR[c].find(x=>x.id===save.eq[c])||GEAR[c][0];
 const gearMax=()=>+Math.min(G('rod').kg,G('line').kg*(1-.35*((save.wear||{}).line||0))).toFixed(1);
 const nb=k=>save.baits[k]||0;
-const LIVE={bigattini:[6,3],lombrico:[12,6],camole:[10,5],arenicola:[5,3],coreano:[6,3],tremolina:[6,3],bibi:[7,4],cannocchia:[3,2],moleca:[3,2]};
+const LIVE={bigattini:[6,3],lombrico:[12,6],camole:[10,5],arenicola:[5,3],coreano:[6,3],tremolina:[6,3],bibi:[7,4],cannocchia:[3,2],moleca:[3,2],
+ pescemorto:[3,1],gamberetto:[3,2],granchio:[4,2],cozza:[3,2],sardina:[3,1],strisce:[3,2],calintero:[3,1],filetti:[3,1],cannolicchio:[3,2],paguro:[4,2],portasassi:[5,3],vivomare:[2,1],pesciolino:[3,2],anguele:[2,1],
+ americano:[6,3],caster:[4,2],pinkie:[6,3],fouillis:[4,2],verdevase:[4,2],camfarina:[14,8],mollica:[4,2],pastella:[4,2],polenta:[5,3],patata:[4,2],canapa:[5,3],pastathai:[5,3],formaggio:[12,6],pastatrota:[40,25],
+ mais:[120,90],boiles:[120,90],pellet:[120,90],tigernut:[120,90],popup:[120,90]};
+/* quanto dura sull'amo un'esca naturale (minuti di gioco) e quante catture regge un'artificiale */
+function hookLife(k){const n=(BAITS[k]||{}).n||'';if(/mais|boil|pellet|tiger|pop-up/i.test(n))return 240;if(/vivo|vive|viva/i.test(n))return 60;if(/pane|mollica|pastella|polenta|pasta|patata|formaggio|canapa/i.test(n))return 15;if(/bigattin|pinkie|caster|fouillis|ver de vase|camola/i.test(n))return 25;if(/granchio|cozza|paguro|portasassi|moleca/i.test(n))return 45;return 35}
+function lureLife(k){const b=BAITS[k]||{},n=b.n||'';if(b.fly)return 10;if(/gomma|soft|shad|worm|grub|creatura|siliconic|gommos|eging|totanara/i.test(n))return 8;if(/jig|ondulante|cucchiain|metal/i.test(n))return 60;return 40}
+let castClk=0,staleTold=false;
+const soakMin=()=>(save.clock-castClk)/6e4,stale=()=>!BAITS[save.bait].art&&castClk&&soakMin()>hookLife(save.bait);
 const shelf=k=>{const m=now().getMonth();return LIVE[k][m>=5&&m<=8?1:0]};
-let bChkT=0;function baitCheck(){if(performance.now()<bChkT)return;bChkT=performance.now()+5000;const A=save.bAge||{};for(const k in A){if(!LIVE[k]||!nb(k)){delete A[k];continue}if(save.clock-A[k]>shelf(k)*864e5){save.baits[k]=0;delete A[k];msg((BAITS[k]?BAITS[k].n:k)+': esca scaduta, l\'hai dovuta buttare',2.6);store();hud();break}}}
+let bChkT=0;function baitCheck(){if(performance.now()<bChkT)return;bChkT=performance.now()+5000;const A=save.bAge||(save.bAge={});for(const k in LIVE)if(nb(k)>0&&!A[k])A[k]=save.clock;for(const k in A){if(!LIVE[k]||!nb(k)){delete A[k];continue}if(save.clock-A[k]>shelf(k)*864e5){save.baits[k]=0;delete A[k];msg((BAITS[k]?BAITS[k].n:k)+': esca scaduta, l\'hai dovuta buttare',2.6);store();hud();break}}}
 
 function baitDepth(){const v=DEPTHS[save.bd];return v==='fondo'?spot.d:Math.min(v,spot.d)}
 function layer(){const b=baitDepth();if(b>=spot.d-.4)return 2;if(b<=1.2)return 0;return 1}
@@ -2587,15 +2601,19 @@ function waryK(k){const n=wN((save.wary||{})[wKey(k)]);return Math.max(.3,1/(1+.
 function wary(){return waryK(save.bait)}
 /* consigli a colori: rosso ottima, arancione buona, giallo così così, bianco poco adatta */
 const TCOL=['#ff4a4a','#ff9a2e','#ffd84a','#e8e8e8'],TNAME=['ottima','buona','così così','poco adatta'];
-function areaFishW(){const L=Lc(),m=now().getMonth(),o={},T=inTour(),sp=T&&T.sp;(L.fish||[]).forEach(f=>{if(!FISH[f]||(sp&&!sp.includes(f)))return;const se=SEAS[f];o[f]=se&&se.m?se.m[m]:1});return o}
-function baitBase(k){const b=BAITS[k],L=Lc();if(!b||!okW(b.wt,L.water==='s'?'s':'d'))return 0;const A=areaFishW();let v=0;for(const f in A)v+=(b.w&&b.w[f]||0)*A[f];return v}
+let _afw={t:-1e9,k:'',o:null,K:0};
+function areaFishW(){const pn=performance.now();if(pn-_afw.t<700&&_afw.k===save.loc)return _afw.o;const o=_areaFishW();_afw={t:pn,k:save.loc,o,K:0};return o}
+function _areaFishW(){const L=Lc(),m=now().getMonth(),o={},T=inTour(),sp=T&&T.sp;(L.fish||[]).forEach(f=>{if(!FISH[f]||(sp&&!sp.includes(f)))return;const se=SEAS[f];o[f]=se&&se.m?se.m[m]:1});return o}
+const _bb={};function baitBase(k){const A=areaFishW();if(_bb.o!==A){for(const x in _bb)delete _bb[x];_bb.o=A}if(k in _bb)return _bb[k];return _bb[k]=_baitBase(k)}
+function _baitBase(k){const b=BAITS[k],L=Lc();if(!b||!okW(b.wt,L.water==='s'?'s':'d'))return 0;const A=areaFishW();let v=0;for(const f in A)v+=(b.w&&b.w[f]||0)*A[f];return v}
 let _bmx={k:'',v:1};
-function baitMax(){const T=inTour(),key=save.loc+'|'+now().getMonth()+'|'+(T&&T.sp?T.sp.join():'');if(_bmx.k!==key){_bmx={k:key,v:Math.max(1e-6,...Object.keys(BAITS).map(baitBase))}}return _bmx.v}
+function baitMax(){const key=areaFishW();if(_bmx.k!==key){_bmx={k:key,v:Math.max(1e-6,...Object.keys(BAITS).map(baitBase))}}return _bmx.v}
 const baitScore=k=>baitBase(k)*waryK(k)/baitMax();
 const tierOf=r=>r>=.72?0:r>=.42?1:r>=.18?2:3;
 function tierStyle(r){const t=tierOf(r);return' style="box-shadow:inset 5px 0 0 '+TCOL[t]+';border-color:'+TCOL[t]+(t<3?'':'55')+'" title="'+TNAME[t]+'"'}
 const TLEG='<b style="color:#ff4a4a">● ottima</b> <b style="color:#ff9a2e">● buona</b> <b style="color:#ffd84a">● così così</b> <b style="color:#e8e8e8">● poco adatta</b>';
-function targetKg(){const A=areaFishW();let s=0,w=0;for(const f in A){const k=FISH[f].kg;s+=(k[0]+(k[1]-k[0])*.45)*A[f];w+=A[f]}return w?s/w:2}
+function targetKg(){const A=areaFishW();if(_afw.K)return _afw.K;_afw.K=_targetKg(A);return _afw.K}
+function _targetKg(A){let s=0,w=0;for(const f in A){const k=FISH[f].kg;s+=(k[0]+(k[1]-k[0])*.45)*A[f];w+=A[f]}return w?s/w:2}
 function gearScore(c,it){const L=Lc(),K=Math.max(.3,targetKg()),wt=L.water==='s'?'s':'d',band=r=>r<.35?.1:r<.7?.5:r<=4?1:r<=9?.55:.25;
  if(c==='rod'){if(!okW(it.w,wt))return 0;let v=band(it.kg/K);const riv=L.cur&&!L.far,trout=(L.fish||[]).some(f=>['trota','fario','temolo','marmorata','salmone','salpino','salmerino'].includes(f));
   if(BOATS.includes(L.area))v*=['bigg','traina','bolentino','vert','eging','spin'].includes(it.ty)?1.1:.75;else if(['bigg','traina','bolentino'].includes(it.ty))v*=.55;
@@ -2643,7 +2661,8 @@ const boatCost=()=>Lc().water==='s'?60:35;
 function drawBoatEdge(){cx.save();cx.fillStyle='#ecebe6';cx.beginPath();cx.moveTo(0,H*.86);cx.quadraticCurveTo(W*.5,H*.8,W,H*.9);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
  cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.moveTo(0,H*.86);cx.quadraticCurveTo(W*.5,H*.8,W,H*.9);cx.lineTo(W,H*.92);cx.quadraticCurveTo(W*.5,H*.83,0,H*.885);cx.fill();
  cx.strokeStyle='#c9ccd0';cx.lineWidth=4;cx.beginPath();cx.moveTo(W*.04,H*.83);cx.quadraticCurveTo(W*.3,H*.76,W*.42,H*.8);cx.stroke();cx.beginPath();cx.moveTo(W*.08,H*.86);cx.lineTo(W*.08,H*.8);cx.moveTo(W*.38,H*.83);cx.lineTo(W*.38,H*.79);cx.stroke();cx.restore()}
-function drawEcho(){const x=12,y=H*.3,w=118,h=72,d=spot&&st!=='idle'?spot.d:depthAt(POSTS[save.post].x,BY()+2),sec=Math.floor(save.clock/2e4),n=Math.min(5,Math.round(activity(now())*2+seeded(sec)*1.5));
+let _eco={s:-1,n:0};
+function drawEcho(){const x=12,y=H*.3,w=118,h=72,d=spot&&st!=='idle'?spot.d:depthAt(POSTS[save.post].x,BY()+2),sec=Math.floor(save.clock/2e4);if(_eco.s!==sec)_eco={s:sec,n:Math.min(5,Math.round(activity(now())*2+seeded(sec)*1.5))};const n=_eco.n;
  cx.save();cx.fillStyle='rgba(8,20,40,.82)';cx.fillRect(x,y,w,h);cx.strokeStyle='#4fd1ff';cx.strokeRect(x,y,w,h);
  cx.fillStyle='#c98a3a';cx.beginPath();cx.moveTo(x,y+h);for(let i=0;i<=12;i++)cx.lineTo(x+i*w/12,y+h*.82+Math.sin(i+sec*.3)*3);cx.lineTo(x+w,y+h);cx.fill();
  cx.strokeStyle='#ffcf4a';cx.lineWidth=2;for(let i=0;i<n;i++){const fx=x+10+seeded(sec*7+i)*(w-20),fy=y+14+seeded(sec*11+i)*h*.55;cx.beginPath();cx.arc(fx,fy,5,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
@@ -2654,15 +2673,15 @@ function boatClick(){if(st!=='idle'){msg('Prima ritira la lenza',1.4);return}
  store();hud()}
 function trollHud(){try{$('boatb').classList.toggle('on',boatOk()&&st==='idle');$('boatb').textContent=boatRent()?(save.boat.out?'⛵ Torna a riva':'⛵ Vai al largo'):'⛵ Barca '+boatCost()+' €';const bt=BOATS.includes(Lc().area);$('trl').classList.toggle('on',bt&&(st==='idle'||(st==='waiting'&&troll)));$('trl').textContent=troll&&st==='waiting'?'⏹ Ferma traina':'🚤 Traina';$('tspd').classList.toggle('on',!!troll&&st==='waiting');$('tspd').textContent=TSPD[trollSpd]}catch(e){}}
 function hud(){trollHud();
- const lv=1+Math.floor(save.xp/100);$('lvn').textContent=lv;
- $('lv').style.setProperty('--p',(save.xp%100)+'%');
+ const lv=LVL();$('lvn').textContent=lv;
+ $('lv').style.setProperty('--p',Math.round(lvFrac()*100)+'%');
  $('coins').textContent=save.coins+' €';
  document.body.classList.toggle('busy',st!=='idle');
 }
 function mainBtn(label,hot){const b=$('main');b.textContent=label;b.classList.toggle('hot',!!hot);hud()}
 hud();
 
-function useBait(k){const b=BAITS[k||save.bait];if(b.art)return;save.baits[save.bait]=Math.max(0,nb(save.bait)-1);store();hud()}
+function useBait(k){const b=BAITS[k||save.bait];if(b.art){const W=save.lw||(save.lw={}),id=save.bait;W[id]=(W[id]||0)+1;if(W[id]>=lureLife(id)){W[id]=0;save.baits[id]=Math.max(0,nb(id)-1);msg(b.n+': si è rovinato, '+(nb(id)?'ne monti uno nuovo':'era l’ultimo'),2.4);store();hud()}return}save.baits[save.bait]=Math.max(0,nb(save.bait)-1);store();hud()}
 function pickFish(){
  const b=BAITS[save.bait],h=G('hook'),ln=G('line'),rod=G('rod');
  const w={},d=now();for(const k in b.w)if(Lc().fish.includes(k))w[k]=b.w[k];const ly=layer(),rd=G('rod');for(const k in w){if(rd.trout&&['trota','fario','salmerino'].includes(k))w[k]*=rd.trout;if(rd.feed&&ly===2)w[k]*=1+.25*rd.feed;if(rd.pole&&FISH[k].kg[1]<=1.5)w[k]*=1.2+.05*(rd.q||1);const L=LAY[k];w[k]*=fishMult(k,d)*(L?L[ly]*(spot.d>=L[3]&&spot.d<=L[4]?1:.3):1)}
@@ -2724,7 +2743,7 @@ main.addEventListener('pointerup',up);main.addEventListener('pointercancel',up);
 $('boatb').addEventListener('click',e=>{e.stopPropagation();boatClick()});
 $('trl').addEventListener('click',()=>{if(troll&&st==='waiting')trollStop();else trollStart()});
 $('tspd').addEventListener('click',()=>{trollSpd=trollSpd%3+1;hud();stateText('Velocità di traina: '+TSPD[trollSpd]+' · lenta: dentici e ricciole · media: tonni e lampughe · veloce: wahoo e marlin')});
-$('back').addEventListener('click',()=>{troll=0;if(st==='waiting'){if(!hasBait)useBait();st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
+$('back').addEventListener('click',()=>{troll=0;if(st==='waiting'){if(!hasBait)useBait();else if(!BAITS[save.bait].art&&castClk&&soakMin()>hookLife(save.bait)*.6){useBait();msg('Esca rinnovata',1.2)}st='idle';hasBait=true;fish=null;$('back').classList.remove('on');$('pull').classList.remove('on');pulling=false;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala')}});
 let fBW=null;
 function renderBait(){
  const ks=Object.keys(BAITS).filter(k=>nb(k)>0||k===save.bait).sort((a,b)=>baitScore(b)-baitScore(a)),bt=k=>'<button data-b="'+k+'" class="'+(k===save.bait?'on':'')+'"'+tierStyle(baitScore(k))+'>'+BAITS[k].n+' ('+nb(k)+')'+(waryK(k)<.9?' 👀':'')+'</button>',w0=Lc().water==='s'?'s':'d',grp=[[w0],[w0==='s'?'d':'s']].map(([w])=>[w,ks.filter(k=>BAITS[k].wt===w||(BAITS[k].wt==='e'&&w===w0))]).filter(g=>g[1].length);
@@ -2798,6 +2817,7 @@ $('slist').addEventListener('click',e=>{
   const it=GEAR[tab].find(x=>x.id===id);
   if(a==='buy'&&save.coins>=it.p){save.coins-=it.p;save.own[tab].push(id);save.eq[tab]=id;msg(it.n+' comprato!',1.4);if(save.wear&&(tab==='line'||tab==='hook'||tab==='reel'))save.wear[tab]=0}
   if(a==='use')save.eq[tab]=id;
+  if(a==='sell'&&save.eq[tab]!==id&&save.own[tab].includes(id)){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tocca ancora per vendere';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';renderShop()}},2500);return}const sv=Math.round(it.p*((save.won||[]).includes(id)?.3:.4));save.own[tab]=save.own[tab].filter(x=>x!==id);save.coins+=sv;SFX.coin();msg(it.n+' venduto usato: +'+sv+' €',1.8)}
  }
  store();hud();renderShop();
 });
@@ -2823,7 +2843,7 @@ function renderShop(){
   const bw=fBW||Lc().water||'d';
   $('sfilt').innerHTML='<div class="tabs fl">'+[['d','Acqua dolce'],['s','Acqua salata']].map(([k,n])=>'<button data-bw="'+k+'" class="'+(k===bw?'on':'')+'">'+n+'</button>').join('')+'</div>';
   $('slist').innerHTML='<div class="cath"><b>'+(bw==='s'?'Esche per acqua salata':'Esche per acqua dolce')+'</b><span>'+(bw==='s'?'mare, laguna e pesca in barca':'fiumi, laghi e torrenti')+'</span></div>'+Object.keys(BAITS).filter(k=>BAITS[k].wt===bw||BAITS[k].wt==='e').map(k=>{const b=BAITS[k],cur=k===save.bait;
-   return'<div class="it'+(cur?' cur':'')+'"'+tierStyle(baitScore(k))+'><div><b>'+b.n+'</b><small>'+WN[b.wt]+' · '+BAITDESC[k]+' · ne hai '+nb(k)+'</small></div>'+
+   return'<div class="it'+(cur?' cur':'')+'"'+tierStyle(baitScore(k))+'><div><b>'+b.n+'</b><small>'+WN[b.wt]+' · '+(b.art?'regge circa '+lureLife(k)+' catture · ':LIVE[k]?'si conserva '+shelf(k)+' giorni, sull’amo '+hookLife(k)+' min · ':'')+(BAITDESC[k]||'')+' · ne hai '+nb(k)+'</small></div>'+
    (nb(k)>0&&!cur?'<button class="btn" data-a="use" data-i="'+k+'">Usa</button>':'')+
    ((b.lv||1)>LVL()?'<button class="btn" disabled>Livello '+b.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+k+'"'+(save.coins<b.p?' disabled':'')+'>'+b.q+' pz · '+b.p+' €</button>')+'</div>'}).join('');
   return;
@@ -2837,7 +2857,7 @@ function renderShop(){
   list=GEAR[tab].filter(r=>(!K||ty==='tutte'||r[K]===ty)&&(br==='tutte'||r.br===br)).sort((a,b)=>(a.lv||1)-(b.lv||1)||a.p-b.p);
  }
  const rowOf=it=>{const own=save.own[tab].includes(it.id),cur=save.eq[tab]===it.id;
-  const btn=cur?'':own?'<button class="btn" data-a="use" data-i="'+it.id+'">Usa</button>':(it.lv||1)>LVL()?'<button class="btn" disabled>Livello '+it.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+it.id+'"'+(save.coins<it.p?' disabled':'')+'>Compra · '+it.p+' €</button>';
+  const sv=Math.round(it.p*((save.won||[]).includes(it.id)?.3:.4)),btn=cur?'':own?'<button class="btn" data-a="use" data-i="'+it.id+'">Usa</button>'+(it.p>0?' <button class="btn" data-a="sell" data-i="'+it.id+'" style="font-size:13px">Vendi usato · '+sv+' €</button>':''):(it.lv||1)>LVL()?'<button class="btn" disabled>Livello '+it.lv+'</button>':'<button class="btn pri" data-a="buy" data-i="'+it.id+'"'+(save.coins<it.p?' disabled':'')+'>Compra · '+it.p+' €</button>';
   return'<div class="it'+(cur?' cur':'')+'"'+(CATN[tab]?tierStyle(gearScore(tab,it)):'')+'><div><b>'+it.n+'</b><small>'+((save.won||[]).includes(it.id)?'🏆 Vinto in gara · ':'')+(it.w?WN[it.w]+' · ':'')+it.d+' · '+stats(tab,it)+'</small></div>'+btn+'</div>'};
  if(FKEY[tab]===undefined){$('slist').innerHTML=list.map(rowOf).join('');return}
  const L=LVL();let h='';GCATS.forEach(([l0,cn],ci)=>{const its=list.filter(it=>gcat(it.lv)===ci);if(!its.length)return;const open=L>=l0,mine=its.filter(it=>save.own[tab].includes(it.id)),nx=GCATS[ci+1];
@@ -2860,7 +2880,7 @@ function flyTap(){const m=flyM(),q=Math.max(0,1-Math.min(m,100-m)/28);fc.q.push(
  if(q<.15){cancelFly('Parrucca! La coda si è aggrovigliata: tocca quando il pallino è in fondo alla barra');return}
  msg(q>.75?'Perfetto!':q>.45?'Buono':'Un po’ fuori tempo',.7);
  if(fc.k>=4){const a=fc.q.reduce((x,y)=>x+y,0)/fc.q.length;power=Math.round(25+75*a);fc=null;doCast();if(a>.8)msg('Posata perfetta!',1.2)}}
-function doCast(){
+function doCast(){castClk=save.clock;staleTold=false;
  troll=0;$('power').classList.remove('on');
  const rod=G('rod');dist=4+power/100*(castMax()-4);if(castMax()<rod.cast&&power>85)msg('Vento forte: il lancio è più corto',1.4);$('ptick').style.display='none';
  const px=POSTS[save.post].x,oy=BY();let dx,dy;
@@ -2949,10 +2969,10 @@ function closeCard(coins,bonus,aqw){
  if(coins)SFX.coin();
  if((fish.k==='branzino'&&fish.cm<20)||(fish.k==='orata'&&fish.cm<22))save.school={k:fish.k,t:save.clock+20*60000};
  if(['volpina','bosega','caustelo','calamaro','anguela'].includes(fish.k))save.school={k:fish.k,t:save.clock+15*60000};
- const lv0=1+Math.floor(save.xp/100);
+ const lv0=LVL();
  save.coins+=coins;save.xp+=Math.round(fish.kg<=10?fish.kg*20:200+Math.sqrt(fish.kg-10)*25)+5+bonus;store();
  $('card').classList.remove('on');
- const lv1=1+Math.floor(save.xp/100);if(lv1>lv0){const u=unlocksAt(lv1);msg('Livello '+lv1+'!',2.5);SFX.level();if(u.length)setTimeout(()=>msg('Sbloccato: '+u.slice(0,3).join(', ')+(u.length>3?'…':''),3),2600)}
+ const lv1=LVL();if(lv1>lv0){const u=unlocksAt(lv1);msg('Livello '+lv1+'!',2.5);SFX.level();if(u.length)setTimeout(()=>msg('Sbloccato: '+u.slice(0,3).join(', ')+(u.length>3?'…':''),3),2600)}
  st='idle';fish=null;hasBait=true;mainBtn('LANCIA');stateText(nb(save.bait)>0?'Tieni premuto LANCIA':'Esca finita: cambiala o comprala');
  checkTro(lv1>lv0?5600:1800);
 }
@@ -2979,7 +2999,8 @@ function update(dt){
   if(onShore&&!landAt(fx,yAt(dist))){onShore=false;ev=t+rnd(3,8)/activity(now());ripples.push({x:fx,y:yAt(dist),r:2,max:20,a:.7});stateText('Esca in acqua: aspetta che abbocchi…')}
   if(Lc().cur&&cast&&phase!=='bite'){const mx=cast.x1+W*.2;if(fx<mx){fx=Math.min(mx,fx+dt*W*.012*Lc().cur*(save.acc.waders?.6:1));baseX=fx}else if(!curMsg){curMsg=1;stateText('La corrente ha portato giù l\'esca: ritira e rilancia a monte')}}
   if(t>=ev&&hasBait){
-   if(phase==='wait'){const ac=activity(now())*(save.acc.eco&&((Lc().water==='s'&&Lc().dmax>=12)||BY())?1.25:1)*(save.acc.palo&&Lc().water==='s'&&Lc().dmax<=3?1.3:1)*(troll?1.3*(save.acc.divergenti?1.25:1):1);if(Math.random()<Math.min(.7,.22/ac))ev=t+rnd(3,7)/ac;else{fish=pickFish();if(!fish)ev=t+rnd(3,7)/ac;else{phase='nib';nib=troll||BAITS[save.bait].dry?0:fish.k==='orata'?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*3);ev=t+.2}}}
+   if(phase==='wait'){if(stale()&&!staleTold){staleTold=true;msg('L’esca è sciupata (in acqua da '+Math.round(soakMin())+' min): ritira e rinnovala',2.6);stateText('Esca sciupata: abbocca poco. Ritira e rilancia')}
+    const ac=(stale()?.25:1)*activity(now())*(save.acc.eco&&((Lc().water==='s'&&Lc().dmax>=12)||BY())?1.25:1)*(save.acc.palo&&Lc().water==='s'&&Lc().dmax<=3?1.3:1)*(troll?1.3*(save.acc.divergenti?1.25:1):1);if(Math.random()<Math.min(.7,.22/ac))ev=t+rnd(3,7)/ac;else{fish=pickFish();if(!fish)ev=t+rnd(3,7)/ac;else{phase='nib';nib=troll||BAITS[save.bait].dry?0:fish.k==='orata'?3+Math.floor(Math.random()*3):1+Math.floor(Math.random()*3);ev=t+.2}}}
    else if(phase==='nib'){if(nib>0){nib--;sink=4;ripples.push({x:fx,y:yAt(dist),r:1,max:14,a:.6});ev=t+rnd(.7,1.4);stateText('Qualcosa tocca…')}else{phase='bite';sink=16;ripples.push({x:fx,y:yAt(dist),r:2,max:30,a:.9});burst(fx,yAt(dist),10,(3/Math.max(3,dist))**.4*.7);ev=t+(fish.k==='orata'?1:1.3)*(tod(now())==='n'&&!save.acc.starlight?(save.acc.frontale?.8:.6):1)*(save.acc.galle?1.3:1)*(save.acc.avvisatore&&(G('rod').feed||G('rod').ty==='carp')?1.4:1)*(save.acc.polar&&tod(now())==='d'?1.15:1);if(BAITS[save.bait].dry){ev=t+(ev-t)*.8;ripples.push({x:fx,y:yAt(dist),r:3,max:46,a:1})}vib(150);SFX.bite();msg(BAITS[save.bait].dry?'BOLLATA!':'ABBOCCATO!',1.3);mainBtn('FERRA',true);stateText('Ferra adesso!')}}
    else if(phase==='bite'){phase='wait';fish=null;hasBait=false;sink=0;ev=Infinity;useBait();mainBtn('FERRA');msg("Ti ha mangiato l'esca",1.8);stateText('Niente esca: ritira e rilancia')}
   }
@@ -3024,16 +3045,22 @@ function bgMix(d){const h=hrs(d),s=sun(d);
  if(h<=K[0][0]||h>=K[K.length-1][0])return[['notte',1]];
  for(let i=0;i<K.length-1;i++){const [a,ka]=K[i],[b,kb]=K[i+1];if(h>=a&&h<=b){const f=(h-a)/(b-a);return ka===kb?[[ka,1]]:[[ka,1],[kb,f]]}}
  return[['giorno',1]]}
+let _bgc=null,_bgk='';
 function drawBg(){
  const d=now();wxNow=weather(d);phNow=phaseName(d);
- const mix=bgMix(d),c=cover();let drew=false;
- const LL=Lc(),vv=VW();for(const [k,a] of mix){const im=img(vv.bg[k]);if(!im.ok)continue;cx.globalAlpha=a;cx.drawImage(im,c.ox,c.oy,LL.iw*c.s,LL.ih*c.s);drew=true}
- cx.globalAlpha=1;
- if(!drew){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3c79a');g.addColorStop(.34,'#e9b48a');g.addColorStop(.35,'#2c4a5e');g.addColorStop(1,'#15283a');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ const mix=bgMix(d),c=cover(),LL=Lc(),vv=VW();
+ const key=[W,H,c.ox|0,c.oy|0,c.s.toFixed(4),wxNow,mix.map(([k,a])=>k+(img(vv.bg[k]).ok?1:0)+':'+a.toFixed(2)).join(','),vv.bg.giorno].join('|');
+ if(key===_bgk&&_bgc){cx.drawImage(_bgc,0,0,W,H);return}
+ if(!_bgc)_bgc=document.createElement('canvas');_bgc.width=cv.width;_bgc.height=cv.height;
+ {const g2=_bgc.getContext('2d');g2.setTransform(cv.width/W,0,0,cv.height/H,0,0);_drawBg(g2,d,mix,c,LL,vv)}
+ _bgk=key;cx.drawImage(_bgc,0,0,W,H)}
+function _drawBg(g0,d,mix,c,LL,vv){let drew=false;for(const [k,a] of mix){const im=img(vv.bg[k]);if(!im.ok)continue;g0.globalAlpha=a;g0.drawImage(im,c.ox,c.oy,LL.iw*c.s,LL.ih*c.s);drew=true}
+ g0.globalAlpha=1;
+ if(!drew){const g=g0.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3c79a');g.addColorStop(.34,'#e9b48a');g.addColorStop(.35,'#2c4a5e');g.addColorStop(1,'#15283a');g0.fillStyle=g;g0.fillRect(0,0,W,H)}
  const night=mix.length===1?(mix[0][0]==='notte'?1:0):(mix[0][0]==='notte'?1-mix[1][1]:mix[1][0]==='notte'?mix[1][1]:0);
- const cloud=(wxNow==='nuvoloso'||wxNow==='pioggia')?cloudFor(vv,LL):null;if(cloud){cx.globalAlpha=(wxNow==='pioggia'?.8:.6)*(1-night*.7);cx.drawImage(cloud,c.ox,c.oy,LL.iw*c.s,LL.ih*c.s);cx.globalAlpha=1;cx.fillStyle='rgba(30,40,52,'+(wxNow==='pioggia'?.28:.15)+')';cx.fillRect(0,0,W,H)}
- if(wxNow==='nebbia'){const y0=yHor();const g=cx.createLinearGradient(0,y0-H*.3,0,y0+H*.35);const fc=night>.5?'120,130,145':'225,228,232';g.addColorStop(0,'rgba('+fc+',.35)');g.addColorStop(.45,'rgba('+fc+',.85)');g.addColorStop(1,'rgba('+fc+',0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.fillStyle='rgba('+fc+',.12)';cx.fillRect(0,0,W,H)}
- const v=cx.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.45,W*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,15,30,.35)');cx.fillStyle=v;cx.fillRect(0,0,W,H);
+ const cloud=(wxNow==='nuvoloso'||wxNow==='pioggia')?cloudFor(vv,LL):null;if(cloud){g0.globalAlpha=(wxNow==='pioggia'?.8:.6)*(1-night*.7);g0.drawImage(cloud,c.ox,c.oy,LL.iw*c.s,LL.ih*c.s);g0.globalAlpha=1;g0.fillStyle='rgba(30,40,52,'+(wxNow==='pioggia'?.28:.15)+')';g0.fillRect(0,0,W,H)}
+ if(wxNow==='nebbia'){const y0=yHor();const g=g0.createLinearGradient(0,y0-H*.3,0,y0+H*.35);const fc=night>.5?'120,130,145':'225,228,232';g.addColorStop(0,'rgba('+fc+',.35)');g.addColorStop(.45,'rgba('+fc+',.85)');g.addColorStop(1,'rgba('+fc+',0)');g0.fillStyle=g;g0.fillRect(0,0,W,H);g0.fillStyle='rgba('+fc+',.12)';g0.fillRect(0,0,W,H)}
+ const v=g0.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.45,W*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,15,30,.35)');g0.fillStyle=v;g0.fillRect(0,0,W,H);
 }
 function drawWater(){
  cx.lineCap='round';
@@ -3545,7 +3572,9 @@ function raceAll(td,t,f){const si=secInfo(td,t),me={n:'Tu',v:+save.tour.v.toFixe
 const RIV=[{n:'Marco Zanon',c:'colpo',d:'specialista del colpo, veloce con la roubaisienne'},{n:'Elena Visentin',c:'feeder',d:'regina del feeder, pastura precisa'},{n:'Bepi Furlan',c:'mare',d:'vecchio lupo di mare della laguna'},{n:'Luca Dal Bello',c:'trota',d:'trotista instancabile, conosce ogni buca'},{n:'Sara Pellegrini',c:'lago',d:'spinning e predatori, lanci lunghissimi'},{n:'Giorgio Benetton',c:'all',d:'il veterano: va forte ovunque'}];
 function rivIn(t){const c=rkCat(t);return RIV.filter(r=>r.c===c||r.c==='all')}
 const tFrac=(d,t)=>Math.max(0,Math.min(1,(hrs(d)-t.h0)/(t.h1-t.h0)));
-function inTour(){const d=now(),t=tourOf(d);return t&&t.loc===Lc().area&&save.tour&&save.tour.k===dkey(d)&&!save.tour.done&&hrs(d)>=t.h0&&hrs(d)<t.h1?t:null}
+let _itc={t:-1e9,k:'',v:null};
+function inTour(){const pn=performance.now(),k=save.loc+'|'+(save.tour?save.tour.k+save.tour.done:'')+'|'+Math.floor(save.clock/6e4);if(pn-_itc.t<400&&_itc.k===k)return _itc.v;_itc={t:pn,k,v:_inTour()};return _itc.v}
+function _inTour(){const d=now(),t=tourOf(d);return t&&t.loc===Lc().area&&save.tour&&save.tour.k===dkey(d)&&!save.tour.done&&hrs(d)>=t.h0&&hrs(d)<t.h1?t:null}
 function tourCatch(f){const t=inTour();if(!t||f.cm<f.sp.min||f.sp.prot)return;if(t.sp&&!t.sp.includes(f.k))return;
  save.tour.v=t.m==='max'?Math.max(save.tour.v,f.kg):save.tour.v+f.kg;store()}
 function tourTick(){
@@ -3836,7 +3865,7 @@ if(!save.tut)showTut(0);
 
 /* menu */
 function renderMenu(){const d=now(),t=tourOf(d);$('m-gos').textContent=Lc().n;
- $('mstat').innerHTML='Livello '+(1+Math.floor(save.xp/100))+' · '+save.coins+' € · '+GIORNI[d.getDay()]+' '+d.getDate()+' '+MESI[d.getMonth()]+', '+fmtH(hrs(d))+(t&&hrs(d)<t.h1?'<br><small>Oggi: '+t.n+' · '+LOCS[t.loc].an+' alle '+fmtH(t.h0)+'</small>':'')}
+ $('mstat').innerHTML='Livello '+(LVL())+' · '+save.coins+' € · '+GIORNI[d.getDay()]+' '+d.getDate()+' '+MESI[d.getMonth()]+', '+fmtH(hrs(d))+(t&&hrs(d)<t.h1?'<br><small>Oggi: '+t.n+' · '+LOCS[t.loc].an+' alle '+fmtH(t.h0)+'</small>':'')}
 renderMenu();
 $('menub').addEventListener('click',()=>{if(MP.phase==='run'){mpShow();return}if(st!=='idle')return;renderMenu();$('menu').classList.add('on')});
 $('m-go').addEventListener('click',()=>{if(isFrozen(save.loc)){$('m-loc').click();return}$('menu').classList.remove('on');$('cline').textContent=condLine();hud()});
@@ -3938,7 +3967,7 @@ $('cday').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function goDay(d){const t=tourOf(d);let tv='';if(t&&t.loc!==Lc().area){const T=travel(Lc().area,t.loc),pay=!(save.car&&save.car.club&&save.car.club.type==='contr'&&save.tour&&save.tour.k===dkey(d));if(pay&&save.coins<T.eur){msg('Non hai abbastanza soldi per il viaggio: servono '+T.eur+' €',2.5);return}if(pay)save.coins-=T.eur;tv=pay?' · viaggio '+T.eur+' €':' · viaggio pagato dal club';save.loc=t.loc;save.post=1;target=null;applyMont()}
  save.clock=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),t?Math.floor(t.h0)-1:Math.max(5,Math.floor(sun(d).sr)-1),30)-tzHere()*36e5;store();$('cline').textContent=condLine();msg('Sei andato al '+d.getDate()+' '+MESI[d.getMonth()]+tv,2);renderCal()}
 let evD=null;
-function openEvent(d){evD=d;let Q;const t=tourOf(d),k=dkey(d),lv=1+Math.floor(save.xp/100),nw=now(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();
+function openEvent(d){evD=d;let Q;const t=tourOf(d),k=dkey(d),lv=LVL(),nw=now(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();
  const start=new Date(y,m,dd,Math.floor(t.h0),0),end=new Date(y,m,dd,Math.floor(t.h1),0),reg=save.tour&&save.tour.k===k,other=save.tour&&!save.tour.done&&save.tour.k!==k;
  $('evt').textContent=t.n;$('evs').textContent=GIORNI[d.getDay()]+' '+dd+' '+MESI[m]+' · '+LOCS[t.loc].an;
  const sp=t.sp?t.sp.map(x=>FISH[x].n).join(', '):'tutti i pesci in misura';
@@ -4126,7 +4155,7 @@ $('m-diary').addEventListener('click',()=>{dtab=save.loc;$('diary').classList.ad
 $('dclose').addEventListener('click',()=>{cancelAnimationFrame(aqAnim);$('diary').classList.remove('on')});
 
 /* ===== sfide del giorno ===== */
-function chOf(d){const seed=d.getFullYear()*400+doy(d),m=d.getMonth(),lv=1+Math.floor(save.xp/100);
+function chOf(d){const seed=d.getFullYear()*400+doy(d),m=d.getMonth(),lv=LVL();
  const pick=(arr,s)=>arr[Math.floor(seeded(s)*arr.length)%arr.length];
  const okB=k=>Object.values(BAITS).some(b=>(b.lv||1)<=lv&&(b.w[k]||0)>=5);
  const act=lk=>{const l=LOCS[lk].fish.filter(k=>SEAS[k]&&SEAS[k].m[m]>=.8&&!FISH[k].prot&&k!=='anguela'&&k!=='alborella'&&okB(k));return l.length?l:['volpina']};
@@ -4162,7 +4191,7 @@ $('m-obs').addEventListener('click',()=>{obsMode=!obsMode;$('m-obs').textContent
 $('m-snd').addEventListener('click',()=>{SFX.init();$('m-snd').textContent='Suoni: '+(SFX.toggle()?'sì':'no')});
 
 /* ===== livelli ===== */
-const LVL=()=>1+Math.floor(save.xp/100);
+
 function unlocksAt(l){const out=[];for(const k in LOCS)if(LOCS[k].lv===l)out.push(LOCS[k].n);const c=GCATS.find(x=>x[0]===l);if(c)out.push('categoria '+c[1]+' nel negozio');let n=0;for(const c of['rod','reel','line','hook'])for(const it of GEAR[c])if((it.lv||1)===l)n++;for(const it of GEAR.acc)if(it.lv===l)out.push(it.n);for(const k in BAITS)if(BAITS[k].lv===l)out.push(BAITS[k].n);if(n)out.push(n+' attrezzi nuovi');return out}
 
 let last=performance.now();
