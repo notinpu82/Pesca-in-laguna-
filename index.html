@@ -289,7 +289,7 @@ textarea{width:100%;height:64px;font:13px monospace;background:#0b1520;color:#ff
   <div id="evs" style="opacity:.85;margin-bottom:8px"></div>
   <div id="evk" class="kv"></div>
   <div id="evn" style="color:var(--gold);font-weight:600;margin-top:8px;font-size:17px"></div>
-  <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="evno">Fai altro</button><button class="btn" id="evgo">Vai al giorno della gara</button><button class="btn" id="evsw" style="display:none"></button><button class="btn pri" id="evyes">Partecipa</button></div>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn" id="evno">Fai altro</button><button class="btn" id="evgo">Vai al giorno della gara</button><button class="btn" id="evsw" style="display:none"></button><button class="btn pri" id="evyes">Partecipa</button><button class="btn" id="evcan" style="display:none">Annulla iscrizione</button></div>
 </div></div>
 <div id="diary" class="ov"><div class="panel">
   <div class="shead"><b>Diario</b><button class="btn" id="dclose" style="margin-left:auto">↩ Menu</button></div>
@@ -2381,8 +2381,8 @@ const MCAT=[
  ['Daiko','Saltiga Popping',5,[['14000 XH',25,6.2,300,1190,10],['18000 H',30,5.7,350,1250,10]]],
  ['Pinn','Slammer IV GT',3,[['10500',23,4.2,360,330,8],['12000',25,4.2,420,360,9]]],
  ['Pinn','Fathom Leva',3,[['15LD',15,5.3,500,260,7],['25LD',20,4.6,600,320,8]]],
- ['Pinn','International Leva',4,[['30VISX',18,6.2,600,690,9],['50VISW',27,4.0,700,890,10],['80VISW',40,3.0,900,1190,11]]],
- ['Shimaro','Tiagra Leva',5,[['50W LRSA',30,3.4,800,1190,11],['80W',40,2.6,1000,1450,12]]],
+ ['Pinn','International Leva',4,[['30VISX',18,6.2,600,690,9],['50VISW',27,4.0,700,890,10],['80VISW',40,3.0,900,1190,11],['130VSW',48,2.6,1300,1650,13]]],
+ ['Shimaro','Tiagra Leva',5,[['50W LRSA',30,3.4,800,1190,11],['80W',40,2.6,1000,1450,12],['130A',50,2.5,1300,1890,13]]],
  ['Grayz','Mare Fly Reel',2,[['8/9',6,1,180,190,6],['10/12',8,1,250,220,7]]],
  ['Hardi','Fortuna X Mare',4,[['9/10',10,1,250,690,7],['11/12',12,1,300,750,8]]],
  ['Tenkara Yama','Senza mulinello (linea fissa)',2,[['LL 4',1,1,5,15,3]]]];
@@ -2415,7 +2415,7 @@ const LCAT=[
  ['Varivaz','Avani GT Max PE8','p',4,[[.33,27,55],[.405,36,60],[.47,45,65],[.52,55,70]]],
  ['Jig World','PE Popping X8','p',3,[[.37,30,40],[.44,40,45]]],
  ['Sunlyne','Shock Leader Fluoro Mare','f',4,[[.57,20,30],[.70,30,35],[.90,45,45],[1.17,70,55]]],
- ['Bisato','Nylon Big Game','n',3,[[.8,36,25],[1.0,55,30],[1.4,90,40]]],
+ ['Bisato','Nylon Big Game','n',3,[[.8,36,25],[1.0,55,30],[1.4,90,40],[1.8,130,55]]],
  ['Scientifica','Coda Tropical WF9 Mare','c',4,[[.95,10,90]]],
  ['Orvys','Coda Bonefish WF8','c',3,[[.9,9,85]]],
  ['Tenkara Yama','Linea Tenkara Level','c',2,[[.3,3,20]]]];
@@ -2519,7 +2519,9 @@ if(LOCS[save.loc].lv>LVL()){save.loc='lago';save.post=1}
 if(!save.baits||typeof save.baits!=='object')save.baits={coreano:20,mollica:20};
 const store=()=>{try{localStorage.setItem('pescaLaguna',JSON.stringify(save))}catch(e){}};
 const G=c=>GEAR[c].find(x=>x.id===save.eq[c])||GEAR[c][0];
-const gearMax=()=>+Math.min(G('rod').kg,G('line').kg*(1-.35*((save.wear||{}).line||0))).toFixed(1);
+const kgEff=kg=>kg<=30?kg:kg<=100?30+(kg-30)*.25:47.5+(kg-100)*.09,
+catchMax=()=>{const gm=gearMax(),dr=gm>=40?Math.min(G('reel').drag||5,gm*.35):(G('reel').drag||5),lim=95*gm/(30*Math.sqrt(dr/3)*.9*1.44)*1.3*(save.acc.cintura?1.1:1);let kg=1;while(kg<800&&kgEff(kg+1)<=lim)kg++;return kg},
+gearMax=()=>+Math.min(G('rod').kg,G('line').kg*(1-.35*((save.wear||{}).line||0))).toFixed(1);
 const nb=k=>save.baits[k]||0;
 const LIVE={bigattini:[6,3],lombrico:[12,6],camole:[10,5],arenicola:[5,3],coreano:[6,3],tremolina:[6,3],bibi:[7,4],cannocchia:[3,2],moleca:[3,2],
  pescemorto:[3,1],gamberetto:[3,2],granchio:[4,2],cozza:[3,2],sardina:[3,1],strisce:[3,2],calintero:[3,1],filetti:[3,1],cannolicchio:[3,2],paguro:[4,2],portasassi:[5,3],vivomare:[2,1],pesciolino:[3,2],anguele:[2,1],
@@ -2829,7 +2831,7 @@ function stats(c,it){
 }
 function renderShop(){
  $('scoins').textContent=save.coins+' €';
- $('ssum').textContent='La tua attrezzatura regge '+gearMax()+' kg (il pezzo più debole tra canna e filo) · lancio fino a '+G('rod').cast+' m';
+ $('ssum').textContent='Canna e filo reggono '+gearMax()+' kg di trazione: con la frizione ('+G('reel').drag+' kg) e un po’ di pazienza prendi pesci fino a circa '+catchMax()+' kg · lancio fino a '+G('rod').cast+' m';
  $('tabs').innerHTML=TABS.map(([k,n])=>'<button data-t="'+k+'" class="'+(k===tab?'on':'')+'">'+n+'</button>').join('');
  if(tab==='acc'||tab==='bait')$('sfilt').innerHTML='';
  if(tab!=='acc')$('ssum').innerHTML=$('ssum').textContent+'<br><span style="font-size:13px">Colori per '+Lc().an+': '+TLEG+'</span>';
@@ -3008,10 +3010,10 @@ function update(dt){
  if(st==='fight'){
   const f=fish,sp=f.sp,rl=G('reel'),gm=gearMax();
   if(run>0)run-=dt;else if(Math.random()<dt*.25*sp.str){run=f.k==='leccia'||f.kg>15?rnd(2.5,5):rnd(1,2.5);if(f.kg>.8)msg('Fuga!',1)}
-  const kgE=f.kg<=30?f.kg:30+(f.kg-30)*.25,pull=lastPull=(kgE*sp.str*1.2+.05)*(save.acc.cintura&&f.kg>15?.85:1)*(save.acc.sedia&&f.kg>50&&BOATS.includes(Lc().area)?.8:1)*(save.acc.guantig&&run>0?.92:1)/gm*(.35+.65*f.sta)*(.75+.25*Math.sin(t*3+f.ph))*(run>0?1.7:1);
+  const kgE=kgEff(f.kg),pull=lastPull=(kgE*sp.str*1.2+.05)*(save.acc.cintura&&f.kg>15?.85:1)*(save.acc.sedia&&f.kg>50&&BOATS.includes(Lc().area)?.8:1)*(save.acc.guantig&&run>0?.92:1)/gm*(.35+.65*f.sta)*(.75+.25*Math.sin(t*3+f.ph))*(run>0?1.7:1);
   let target;
   if(reel){target=22+pull*70;dist-=Math.max(.4,3.2-pull*2.4)*rl.sp*dt}
-  else{target=Math.min(90,pull*30*Math.sqrt(rl.drag/3));dist+=pull*2.2*Math.sqrt(3/rl.drag)*dt}
+  else{target=Math.min(90,pull*30*Math.sqrt((gm>=40?Math.min(rl.drag,gm*.35):rl.drag)/3));dist+=pull*2.2*Math.sqrt(3/rl.drag)*dt}
   {const rw=(save.wear||{}).reel||0;if(rw>.4)target*=1+.25*rw*(.5+.5*Math.sin(t*9))}
   T+=(target-T)*Math.min(1,dt*5);
   f.sta=Math.max(0,f.sta-dt*(.012+T/100*.05)/(.5+sp.str)/(.7+Math.min(f.kg,10)*.15));
@@ -3912,7 +3914,7 @@ function gearAdvice(){const L=Lc(),wt=L.water==='s'?'s':'d',K=targetKg(),A=areaF
  return h+'<p style="font-size:12px;opacity:.7;margin:4px 0 0">Tocca un nome blu per montarlo subito</p></div>'}
 function renderGear(){
  const ok=okW(G('rod').w,gw)&&okW(BAITS[save.bait].wt,gw);
- $('gsum').textContent='Regge '+gearMax()+' kg · lancio '+G('rod').cast+' m';
+ $('gsum').textContent='Regge '+gearMax()+' kg di trazione · pesci fino a circa '+catchMax()+' kg · lancio '+G('rod').cast+' m';
  let h='<div class="chips" style="margin-bottom:4px"><button data-w="s" class="'+(gw==='s'?'on':'')+'">Acqua salata</button><button data-w="d" class="'+(gw==='d'?'on':'')+'">Acqua dolce</button></div>';
  h+='<div class="tleg">Consigli per '+Lc().an+': '+TLEG+'</div>'+gearAdvice();
  h+=Object.keys(CATN).map(c=>'<div class="glab">'+CATN[c]+'</div><div class="chips">'+GEAR[c].filter(it=>save.own[c].includes(it.id)&&(c!=='rod'||okW(it.w,gw))).sort((a,b)=>gearScore(c,b)-gearScore(c,a)).map(it=>'<button data-c="'+c+'" data-i="'+it.id+'" class="'+(save.eq[c]===it.id?'on':'')+'"'+tierStyle(gearScore(c,it))+'>'+it.n+'</button>').join('')+'</div>').join('');
@@ -3985,11 +3987,15 @@ function openEvent(d){evD=d;let Q;const t=tourOf(d),k=dkey(d),lv=LVL(),nw=now(),
  else if(other)note='Sei già iscritto a un\'altra gara: puoi partecipare a una gara alla volta.';
  else{note='Puoi partecipare!'+(t.wft&&(Q=wftOk(t,d)).how?' Entri '+Q.how+'.':'')+(save.car&&save.car.club?' La quota la paga il tuo club.':'');can=true}
  $('evn').textContent=note;$('evyes').style.display=can?'':'none';
+ {const cb=$('evcan'),ok=reg&&!save.tour.done&&nw<start&&save.tour.id===t.id;cb.style.display=ok?'':'none';if(ok){const club=save.car&&save.car.club,rf=club?0:Math.round(t.fee*(dkey(nw)===k?.5:1));cb.textContent='Annulla iscrizione'+(club?'':' · rimborso '+rf+' €');cb.dataset.rf=rf;cb.dataset.ok=''}}
  {const L=tourAll(d),b=$('evsw');if(L.length>1&&!(save.tour&&save.tour.k===k&&save.tour.id)){const o=L[(L.findIndex(z=>z.id===t.id)+1)%L.length];b.style.display='';b.textContent='Altra gara di oggi: '+o.n}else b.style.display='none'}
  $('evgo').style.display=(nw<start&&dkey(nw)!==k)?'':'none';
  $('evp').classList.add('on');
 }
 $('evno').addEventListener('click',()=>$('evp').classList.remove('on'));
+$('evcan').addEventListener('click',()=>{const b=$('evcan'),t=tourOf(evD);if(!save.tour||save.tour.k!==dkey(evD)||save.tour.done)return;
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tocca ancora per annullare';setTimeout(()=>{if(b.dataset.ok==='1')openEvent(evD)},2500);return}
+ const rf=+b.dataset.rf||0;save.coins+=rf;save.tour=null;store();hud();msg('Iscrizione annullata'+(rf?': rimborso '+rf+' €'+(dkey(now())===dkey(evD)?' (metà quota: annullata il giorno della gara)':''):''),2.4);openEvent(evD);renderCal()});
 $('evsw').addEventListener('click',()=>{const k=dkey(evD);tSel[k]=(tSel[k]||0)+1;openEvent(evD);renderCal()});
 $('evyes').addEventListener('click',()=>{const t=tourOf(evD);if(!save.car||!save.car.club)save.coins-=t.fee;const yy=evD.getFullYear();if(save.fed!==yy){if(!save.car||!save.car.club)save.coins-=30;save.fed=yy;msg('Tesseramento federale '+yy+(save.car&&save.car.club?' pagato dal club':': -30 €'),2)}
  const SI=secInfo(evD,t),sec=t.champ&&t.champ.team?4:Math.floor(Math.random()*SI.S),peg=1+Math.floor(Math.random()*40);save.tour={k:dkey(evD),v:0,done:false,id:t.id,sec,peg,sq:SI.S>1?SI.q[sec]:1};if(SI.S>1)setTimeout(()=>msg('🎲 Sorteggio: settore '+SECL[sec]+', picchetto '+peg,2.6),1700);store();hud();msg('Iscritto: '+t.n,1.6);openEvent(evD);renderCal()});
